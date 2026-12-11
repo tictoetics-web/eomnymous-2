@@ -449,6 +449,8 @@
         btnLogin: "LOG IN",
         btnRegister: "REGISTER",
         forgotText: "forgot your PIN?",
+        forgotModalTitle: "Forgot PIN?",
+        forgotModalBody: "Karena EOMNYMOUS bersifat anonim tanpa email/nomor HP, hubungi admin untuk reset PIN atau buat akun USN baru.",
         bottomNote: "your username never shows up in chat."
       },
       persona: {
@@ -994,9 +996,10 @@
         </div></div>`;
       }
       if (state.forgotModal) {
+        const fcfg = state.isPreviewMode ? state.draftConfig : state.siteConfig;
         html += `<div class="modal-backdrop" data-action="close-forgot"><div class="modal-card" data-stop="1">
-          <h3 class="d" style="margin:0 0 10px;font-size:22px">Forgot PIN?</h3>
-          <p style="margin:0 0 16px;font-size:14px;line-height:1.55">Karena EOMNYMOUS bersifat anonim tanpa email/nomor HP, PIN tidak dapat direset otomatis. Anda dapat membuat akun USN baru kapan saja.</p>
+          <h3 class="d" style="margin:0 0 10px;font-size:22px">${esc(fcfg.login.forgotModalTitle)}</h3>
+          <p style="margin:0 0 16px;font-size:14px;line-height:1.55">${esc(fcfg.login.forgotModalBody)}</p>
           <button class="btn by" data-action="close-forgot" style="width:100%;height:42px">OK</button>
         </div></div>`;
       }
@@ -1121,6 +1124,12 @@
             <input id="dev-curr-pin" class="dev-input" type="password" placeholder="PIN saat ini" required />
             <input id="dev-next-pin" class="dev-input" type="password" placeholder="PIN baru (min 4 karakter)" required />
             <button type="submit" class="btn pk" style="height:38px;font-size:13px">Update PIN</button>
+          </form>
+          <form id="dev-user-pin-reset-form" style="padding:14px;border-radius:16px;background:#F6FAFD;display:flex;flex-direction:column;gap:10px">
+            <div class="d" style="font-size:16px;font-weight:800">Reset PIN Pengguna (by USN)</div>
+            <input id="reset-user-usn" class="dev-input" placeholder="Username (USN) pengguna" required />
+            <input id="reset-user-pin" class="dev-input" type="password" placeholder="PIN baru (min 4 karakter)" required />
+            <button type="submit" class="btn by" style="height:38px;font-size:13px">Reset User PIN</button>
           </form>
         </div>`;
       }
@@ -1679,6 +1688,20 @@
         });
       }
 
+      const userPinResetForm = document.getElementById("dev-user-pin-reset-form");
+      if (userPinResetForm) {
+        userPinResetForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const usn = document.getElementById("reset-user-usn").value.trim();
+          const newPin = document.getElementById("reset-user-pin").value;
+          try {
+            await callRpc("dev_reset_user_pin", { p_dev_token: state.devToken, p_usn: usn, p_new_pin: newPin });
+            showToast(`PIN untuk @${usn} berhasil direset!`);
+            userPinResetForm.reset();
+          } catch (err) { showToast(err.message); }
+        });
+      }
+
       const pinChangeForm = document.getElementById("dev-pin-change-form");
       if (pinChangeForm) {
         pinChangeForm.addEventListener("submit", async (e) => {
@@ -1704,7 +1727,7 @@
     setInterval(refreshStats, 12000);
 
     window.addEventListener("beforeunload", () => {
-      if (state.sbUrl && state.sbKey && state.sessionToken) {
+      if (state.sbUrl && state.sbKey && state.sessionToken && state.view === "waiting") {
         try {
           fetch(`${state.sbUrl.replace(/\/$/, "")}/rest/v1/rpc/handle_disconnect`, {
             method: "POST",
@@ -1712,6 +1735,21 @@
             body: JSON.stringify({ p_token: state.sessionToken }),
             keepalive: true
           });
+        } catch {}
+      }
+    });
+
+    document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState === "visible" && state.supabase && state.sessionToken && state.view === "chat" && state.activeRoom) {
+        try {
+          const activeRes = await callRpc("get_active_room", { p_token: state.sessionToken });
+          if (activeRes && activeRes.active && activeRes.room && activeRes.room.id === state.activeRoom.id) {
+            const msgs = await callRpc("get_room_messages", { p_token: state.sessionToken, p_room_id: state.activeRoom.id });
+            if (Array.isArray(msgs)) {
+              state.messages = msgs;
+              render();
+            }
+          }
         } catch {}
       }
     });
