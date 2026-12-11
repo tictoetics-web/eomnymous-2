@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>index</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Caveat:wght@700&family=Fredoka:wght@600;700&family=Gaegu:wght@700&family=Inter:wght@600;700;800&family=Jua&family=Nunito:wght@600;700;800&family=Patrick+Hand&family=Poppins:wght@600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <style>
+    :root {
+      --bg-color: #B9DDF4;
+      --grid-line: #DCEFFC;
+      --grid-size: 32px;
+      --hd-top: #FBE8A0;
+      --hd-bot: #FFF3C4;
+      --ft-top: #FFF3C4;
+      --ft-bot: #F8E7A2;
+      --text-main: #35404A;
+      --text-muted: #4A5661;
+      --gr-top: #EAF7E3;
+      --gr-bot: #CDE7D5;
+      --pk-top: #FDE9EF;
+      --pk-bot: #F5C8D7;
+      --by-top: #FFF6C4;
+      --by-bot: #F8E7A2;
+      --accent-pink: #F7C3D6;
+      --online-dot: #7FC79A;
+      --font-display: 'Baloo 2', 'Nunito', sans-serif;
+      --font-hand: 'Gaegu', 'Nunito', cursive;
+      --font-kr: 'Jua', 'Baloo 2', sans-serif;
+      --font-body: 'Nunito', system-ui, sans-serif;
+      --frame-w: 390px;
+      --card-r: 28px;
+      --bub-r: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #DFEEF9;
+      font-family: var(--font-body);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--text-main); }
+    a:hover { color: var(--text-main); }
+    button { font-family: inherit; cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    input, textarea, select { font-family: inherit; }
+
+    .app-viewport {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: radial-gradient(circle at top, #EAF5FD 0%, #D2E8F8 100%);
+    }
+
+    .app-frame {
+      width: 100%;
+      max-width: var(--frame-w);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--font-body);
+      color: var(--text-main);
+      background-color: var(--bg-color);
+      background-image:
+        linear-gradient(var(--grid-line) 2px, transparent 2px),
+        linear-gradient(90deg, var(--grid-line) 2px, transparent 2px);
+      background-size: var(--grid-size) var(--grid-size);
+      box-shadow: 0 20px 50px rgba(53, 64, 74, 0.16);
+    }
+
+    @media (max-width: 450px) {
+      .app-frame { max-width: 100%; box-shadow: none; }
+    }
+
+    .d { font-family: var(--font-display); }
+    .g { font-family: var(--font-hand); }
+    .k { font-family: var(--font-kr); }
+
+    .hd {
+      flex: none;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      background: linear-gradient(var(--hd-top), var(--hd-bot));
+      box-shadow: 0 4px 14px rgba(248, 231, 162, .7);
+      position: relative;
+      z-index: 10;
+    }
+
+    .ft {
+      flex: none;
+      margin-top: auto;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      background: linear-gradient(var(--ft-top), var(--ft-bot));
+      box-shadow: 0 -4px 14px rgba(248, 231, 162, .7);
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-weight: 800;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      border: 0;
+      color: var(--text-main);
+      transition: transform 0.12s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .ic {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #fff;
+      border: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(53, 64, 74, .14);
+    }
+
+    .cut {
+      filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 8px rgba(53, 64, 74, .18));
+    }
+
+    .gr { background: linear-gradient(var(--gr-top), var(--gr-bot)); }
+    .pk { background: linear-gradient(var(--pk-top), var(--pk-bot)); }
+    .by { background: linear-gradient(var(--by-top), var(--by-bot)); }
+    .sh { box-shadow: 0 8px 20px rgba(53, 64, 74, .16); }
+
+    .bb {
+      border-radius: 14px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 9px rgba(53, 64, 74, .12);
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-radius: 18px;
+      padding: 9px 14px;
+      box-shadow: 0 5px 12px rgba(53, 64, 74, .1);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .num {
+      flex: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1.5px solid var(--bg-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .card {
+      border-radius: 18px;
+      padding: 10px 4px;
+      text-align: center;
+      box-shadow: 0 5px 12px rgba(53, 64, 74, .1);
+    }
+    .card b {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .card span {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .4px;
+      margin-top: 2px;
+    }
+
+    .fld {
+      display: block;
+      width: 100%;
+      height: 48px;
+      border: 0;
+      border-radius: 999px;
+      background: #EEF6FC;
+      padding: 0 18px;
+      font: 600 15px var(--font-body);
+      color: var(--text-main);
+      box-shadow: inset 0 2px 5px rgba(53, 64, 74, .12);
+      outline: none;
+    }
+    .fld:focus { box-shadow: inset 0 2px 5px rgba(53, 64, 74, .12), 0 0 0 2.5px #8FC3E6; }
+
+    .lb {
+      display: block;
+      margin: 0 0 6px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .5px;
+    }
+
+    .tl {
+      aspect-ratio: 1;
+      border: 0;
+      padding: 0;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(53, 64, 74, .12);
+    }
+
+    @keyframes pu {
+      0% { transform: scale(.6); opacity: .9; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+    .ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      margin: -90px 0 0 -90px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .55);
+      animation: pu 2.4s ease-out infinite;
+    }
+
+    .m { display: flex; gap: 8px; align-items: flex-start; }
+    .me { flex-direction: row-reverse; align-self: flex-end; }
+    .av {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 3px 8px rgba(53, 64, 74, .16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .me .av { background: #F5C8D7; }
+    .row { display: flex; align-items: flex-end; gap: 6px; }
+    .me .row { flex-direction: row-reverse; }
+    .nm { font-size: 12px; font-weight: 800; margin: 0 0 5px 2px; }
+    .t { font-size: 11px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+    .bub {
+      position: relative;
+      max-width: 225px;
+      border-radius: var(--bub-r);
+      padding: 9px 13px;
+      font-size: 14.5px;
+      line-height: 1.4;
+      word-break: break-word;
+      box-shadow: 0 5px 12px rgba(53, 64, 74, .13);
+    }
+    .gr::after { content: ""; position: absolute; left: 14px; bottom: -7px; border: 7px solid transparent; border-top-color: var(--gr-bot); border-bottom: 0; }
+    .pk::after { content: ""; position: absolute; right: 14px; bottom: -7px; border: 7px solid transparent; border-top-color: var(--pk-bot); border-bottom: 0; }
+    .pill {
+      flex: 1;
+      height: 44px;
+      border: 0;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      box-shadow: 0 5px 12px rgba(53, 64, 74, .16), inset 0 2px 0 rgba(255, 255, 255, .8);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(53, 64, 74, 0.48);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 370px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(53, 64, 74, 0.25);
+      color: var(--text-main);
+    }
+    .dev-modal-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(53, 64, 74, 0.3);
+      color: #35404A;
+    }
+    .dev-input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #D8E6F2;
+      background: #F6FAFD;
+      font-size: 13px;
+      font-weight: 600;
+      color: #35404A;
+      outline: none;
+    }
+    .dev-input:focus { border-color: #7DB8E2; background: #fff; }
+    .toast-pill {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      background: #35404A;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      max-width: 90vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/javascript">
+    // =========================================================================
+    // KONFIGURASI SUPABASE (Isi dengan Project URL & Anon Key Anda untuk Production)
+    // =========================================================================
+    const HARDCODED_SUPABASE_URL = "https://qdocgrrtuquhkbybzfay.supabase.co";
+    const HARDCODED_SUPABASE_ANON_KEY = "sb_publishable_aCjKkvSpYuXCjqDPaGlLRg_aS_uD-F3";
+
+    const DEFAULT_SITE_CONFIG = {
+      identity: {
+        brandName: "EOMNYMOUS",
+        krHero: "익명",
+        krSub: "안녕",
+        badge1: "anonymous",
+        badge2: "vol. 01 issue",
+        tagline: "Meet someone, stay a mystery.",
+        copyright: "© 2026 EOMNYMOUS. All rights reserved.",
+        customLogoUrl: "",
+        customMascotUrl: ""
+      },
+      theme: {
+        bgColor: "#B9DDF4",
+        gridLine: "#DCEFFC",
+        hdTop: "#FBE8A0",
+        hdBot: "#FFF3C4",
+        ftTop: "#FFF3C4",
+        ftBot: "#F8E7A2",
+        textMain: "#35404A",
+        textMuted: "#4A5661",
+        grTop: "#EAF7E3",
+        grBot: "#CDE7D5",
+        pkTop: "#FDE9EF",
+        pkBot: "#F5C8D7",
+        byTop: "#FFF6C4",
+        byBot: "#F8E7A2",
+        accentPink: "#F7C3D6",
+        onlineDot: "#7FC79A"
+      },
+      typography: {
+        displayFont: "'Baloo 2', 'Nunito', sans-serif",
+        handFont: "'Gaegu', 'Nunito', cursive",
+        bodyFont: "'Nunito', system-ui, sans-serif",
+        frameWidth: 390,
+        gridSize: 32,
+        cardRadius: 28,
+        bubbleRadius: 18
+      },
+      landing: {
+        loginBtn: "LOGIN",
+        heroLine1: "MEET",
+        heroLine2: "SOMEONE,",
+        heroLine3: "STAY A",
+        heroHighlight: "MYSTERY.",
+        heroDesc: "A little corner of the internet where roleplayers can meet, talk, and make unexpected connections.",
+        ctaPrimary: "START CHATTING",
+        ctaSecondary: "HOW IT WORKS",
+        mockupName: "midnight koi",
+        mockupRole: "stranger",
+        mockupMsg1: "hi! ready to chat?",
+        mockupMsg2: "always (>w<)",
+        mockupMsg3: "wait, who are you?",
+        mockupMsg4: "that's the fun part",
+        stat1Label: "REGISTERED",
+        stat2Label: "ONLINE NOW",
+        stat3Label: "ACTIVE CHATS",
+        howTitle: "HOW IT WORKS",
+        step1: "Create an account.",
+        step2: "Choose your anonymous persona.",
+        step3: "Find someone online.",
+        step4: "Start talking.",
+        step5: "Skip or end your conversation whenever you want."
+      },
+      login: {
+        badge1: "member",
+        badge2: "entrance",
+        titleLine1: "WELCOME",
+        titleLine2: "BACK",
+        tabLogin: "LOGIN",
+        tabRegister: "REGISTER",
+        usnLabel: "USERNAME (USN)",
+        usnPlaceholder: "your username",
+        pinLabel: "PIN",
+        pinPlaceholder: "••••",
+        btnLogin: "LOG IN",
+        btnRegister: "REGISTER",
+        forgotText: "forgot your PIN?",
+        bottomNote: "your username never shows up in chat."
+      },
+      persona: {
+        headerTitle: "YOUR PERSONA",
+        intro: "Choose the face strangers will see. Your real username stays private.",
+        nicknameLabel: "NICKNAME",
+        statusLabel: "STATUS MESSAGE (OPTIONAL)",
+        avatarLabel: "AVATAR",
+        uploadLabel: "UPLOAD",
+        saveBtn: "SAVE PERSONA",
+        bottomNote: "only this persona shows up in chat."
+      },
+      waiting: {
+        titleLine1: "LOOKING FOR",
+        titleHighlight: "SOMEONE...",
+        subtitle: "Your next conversation might be just around the corner.",
+        statusPrefix: "waiting for a match",
+        chattingAsLabel: "CHATTING AS",
+        cancelBtn: "CANCEL SEARCH"
+      },
+      chat: {
+        connectedLabel: "connected",
+        disconnectedLabel: "disconnected",
+        endedLabel: "chat ended",
+        systemBanner: "you're now chatting with a stranger",
+        typingLabel: "typing...",
+        skipBtn: "SKIP",
+        endBtn: "END CHAT",
+        inputPlaceholder: "type a message..."
+      },
+      legal: {
+        guidelinesTitle: "Community Guidelines",
+        guidelinesBody: "Respect every roleplayer you meet. Keep conversations consensual, avoid harassment, doxxing, or hate speech, and never share private personal data.",
+        privacyTitle: "Privacy Policy",
+        privacyBody: "Your USN and PIN are stored securely with server-side bcrypt hashing. Strangers only see your chosen Persona Nickname, Status, and Avatar.",
+        termsTitle: "Terms of Service",
+        termsBody: "EOMNYMOUS is an anonymous 1-on-1 roleplay chat space. Accounts violating community guidelines may be suspended.",
+        faqTitle: "FAQ",
+        faqBody: "Can I change my nickname anytime? Yes, open Persona Setup from the menu. What happens on SKIP? Your current room closes and you immediately enter the queue for a new partner."
+      }
+    };
+
+    const AVATAR_PRESETS = [
+      { id: "preset-1", bg: "#FFFFFF", label: "Mochi Cream", variant: "mo" },
+      { id: "preset-2", bg: "#DCEFFC", label: "Sky Berry", variant: "mo" },
+      { id: "preset-3", bg: "#F5C8D7", label: "Strawberry Milk", variant: "mo" },
+      { id: "preset-4", bg: "#CDE7D5", label: "Matcha Mint", variant: "mo" },
+      { id: "preset-5", bg: "#F8E7A2", label: "Butter Star", variant: "sm" },
+      { id: "preset-6", bg: "#B9DDF4", label: "Cloud Pop", variant: "mo" },
+      { id: "preset-7", bg: "#FDE9EF", label: "Peach Blush", variant: "mo" }
+    ];
+
+    function safeGet(k, fb = "") { try { return localStorage.getItem(k) || fb; } catch { return fb; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+    function safeDel(k) { try { localStorage.removeItem(k); } catch {} }
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function deepMerge(target, source) {
+      const out = { ...target };
+      if (!source || typeof source !== "object") return out;
+      for (const k of Object.keys(source)) {
+        if (source[k] && typeof source[k] === "object" && !Array.isArray(source[k]) && target[k]) {
+          out[k] = deepMerge(target[k], source[k]);
+        } else if (source[k] !== undefined) {
+          out[k] = source[k];
+        }
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    const state = {
+      sbUrl: HARDCODED_SUPABASE_URL || safeGet("eom_sb_url", ""),
+      sbKey: HARDCODED_SUPABASE_ANON_KEY || safeGet("eom_sb_key", ""),
+      supabase: null,
+      siteConfig: JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG)),
+      draftConfig: JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG)),
+      isPreviewMode: false,
+      view: "landing", // landing | login | persona | waiting | chat
+      sessionToken: safeGet("eom_session_token", ""),
+      user: null,
+      stats: { registered: 0, online: 0, active_chats: 0 },
+      toast: "",
+      menuOpen: false,
+      legalModal: null,
+      forgotModal: false,
+
+      authMode: "login",
+      usnInput: "",
+      pinInput: "",
+      authLoading: false,
+      authError: "",
+
+      pNickname: "",
+      pStatus: "",
+      pAvatarType: "preset",
+      pAvatarValue: "preset-3",
+      pAvatarBg: "#F5C8D7",
+      personaSaving: false,
+
+      waitSeconds: 0,
+      waitTimerId: null,
+      waitPollId: null,
+      waitSub: null,
+
+      activeRoom: null,
+      partner: null,
+      messages: [],
+      msgInput: "",
+      partnerTyping: false,
+      roomEndedReason: "",
+      chatMenuOpen: false,
+      reportModalOpen: false,
+      reportReason: "Spam / Bot",
+      reportDetails: "",
+      emojiOpen: false,
+      stickerOpen: false,
+      roomChannel: null,
+      lastTypingSent: 0,
+      typingClearTimer: null,
+
+      devPinModal: false,
+      devPinInput: "",
+      devPinError: "",
+      devToken: safeGet("eom_dev_token", ""),
+      devDashboardOpen: false,
+      devTab: "identity",
+      devWordingSub: "landing",
+      devBusy: false,
+      devReports: []
+    };
+
+    function initSupabase() {
+      if (state.sbUrl && state.sbKey && window.supabase) {
+        try {
+          state.supabase = window.supabase.createClient(state.sbUrl.trim(), state.sbKey.trim());
+        } catch {
+          state.supabase = null;
+        }
+      } else {
+        state.supabase = null;
+      }
+    }
+
+    async function callRpc(fn, params = {}) {
+      if (!state.supabase) {
+        throw new Error("Supabase belum terhubung. Klik ikon sparkle di pojok kanan bawah footer -> Setup Supabase.");
+      }
+      const { data, error } = await state.supabase.rpc(fn, params);
+      if (error) throw new Error(error.message || "Terjadi kesalahan server");
+      return data;
+    }
+
+    function showToast(msg) {
+      state.toast = msg;
+      render();
+      setTimeout(() => {
+        if (state.toast === msg) {
+          state.toast = "";
+          render();
+        }
+      }, 3200);
+    }
+
+    function applyThemeVariables() {
+      const cfg = state.isPreviewMode ? state.draftConfig : state.siteConfig;
+      const root = document.documentElement;
+      const t = cfg.theme;
+      const ty = cfg.typography;
+      root.style.setProperty("--bg-color", t.bgColor);
+      root.style.setProperty("--grid-line", t.gridLine);
+      root.style.setProperty("--hd-top", t.hdTop);
+      root.style.setProperty("--hd-bot", t.hdBot);
+      root.style.setProperty("--ft-top", t.ftTop);
+      root.style.setProperty("--ft-bot", t.ftBot);
+      root.style.setProperty("--text-main", t.textMain);
+      root.style.setProperty("--text-muted", t.textMuted);
+      root.style.setProperty("--gr-top", t.grTop);
+      root.style.setProperty("--gr-bot", t.grBot);
+      root.style.setProperty("--pk-top", t.pkTop);
+      root.style.setProperty("--pk-bot", t.pkBot);
+      root.style.setProperty("--by-top", t.byTop);
+      root.style.setProperty("--by-bot", t.byBot);
+      root.style.setProperty("--accent-pink", t.accentPink);
+      root.style.setProperty("--online-dot", t.onlineDot);
+      root.style.setProperty("--font-display", ty.displayFont);
+      root.style.setProperty("--font-hand", ty.handFont);
+      root.style.setProperty("--font-body", ty.bodyFont);
+      root.style.setProperty("--frame-w", ty.frameWidth + "px");
+      root.style.setProperty("--grid-size", ty.gridSize + "px");
+      root.style.setProperty("--card-r", ty.cardRadius + "px");
+      root.style.setProperty("--bub-r", ty.bubbleRadius + "px");
+      document.title = cfg.identity.brandName || "EOMNYMOUS";
+    }
+
+    // =========================================================================
+    // RENDER HELPERS
+    // =========================================================================
+    function renderSvgDefs() {
+      return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+        <symbol id="sp" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z" fill="var(--accent-pink)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"></path></symbol>
+        <symbol id="sy" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z" fill="#F8E7A2" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"></path></symbol>
+        <symbol id="so" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z" fill="#fff" fill-opacity=".6" stroke="#8FC3E6" stroke-width="1.6" stroke-linejoin="round"></path></symbol>
+        <symbol id="mo" viewBox="0 0 64 64"><circle cx="15" cy="17" r="9" fill="#F3D3A0" stroke="#E8C896" stroke-width="2"></circle><circle cx="49" cy="17" r="9" fill="#F3D3A0" stroke="#E8C896" stroke-width="2"></circle><ellipse cx="32" cy="39" rx="27" ry="22" fill="#FBE5B8" stroke="#E8C896" stroke-width="2"></ellipse><ellipse cx="22" cy="27" rx="7" ry="5" fill="#EBC48F"></ellipse><circle cx="23" cy="38" r="2.6" fill="#5C4B43"></circle><circle cx="41" cy="38" r="2.6" fill="#5C4B43"></circle><ellipse cx="15" cy="45" rx="5" ry="3" fill="#F5C8D7"></ellipse><ellipse cx="49" cy="45" rx="5" ry="3" fill="#F5C8D7"></ellipse><path d="M28 45q4 4 8 0" fill="none" stroke="#5C4B43" stroke-width="2" stroke-linecap="round"></path></symbol>
+        <symbol id="sm" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#F8E7A2"></circle><rect x="6" y="14" width="12" height="8" rx="3" fill="#35404A"></rect><rect x="22" y="14" width="12" height="8" rx="3" fill="#35404A"></rect><path d="M14 27q6 6 12 0" fill="none" stroke="#35404A" stroke-width="2.4" stroke-linecap="round"></path></symbol>
+      </defs></svg>`;
+    }
+
+    function renderBrandLogo(cfg) {
+      if (cfg.identity.customLogoUrl) {
+        return `<img src="${esc(cfg.identity.customLogoUrl)}" alt="logo" style="width:24px;height:24px;object-fit:contain;border-radius:6px" />`;
+      }
+      return `<svg width="24" height="24" aria-hidden="true"><use href="#sp"></use></svg>`;
+    }
+
+    function renderMascot(cfg, size, cls = "", style = "") {
+      if (cfg.identity.customMascotUrl) {
+        return `<img src="${esc(cfg.identity.customMascotUrl)}" alt="mascot" class="${cls}" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:50%;${style}" />`;
+      }
+      return `<svg width="${size}" height="${size}" class="${cls}" style="${style}" aria-hidden="true"><use href="#mo"></use></svg>`;
+    }
+
+    function renderAvatar(type, val, cfg, size = 34) {
+      if (type === "upload" && val && val.startsWith("http")) {
+        return `<img src="${esc(val)}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />`;
+      }
+      const preset = AVATAR_PRESETS.find((p) => p.id === val) || AVATAR_PRESETS[2];
+      if (preset.variant === "sm") {
+        return `<svg width="${size}" height="${size}" aria-hidden="true"><use href="#sm"></use></svg>`;
+      }
+      if (cfg.identity.customMascotUrl) {
+        return `<img src="${esc(cfg.identity.customMascotUrl)}" alt="avatar" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:50%" />`;
+      }
+      return `<svg width="${size}" height="${size}" aria-hidden="true"><use href="#mo"></use></svg>`;
+    }
+
+    function padStat(n) { return String(n || 0).padStart(3, "0"); }
+    function fmtTimer(sec) { return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`; }
+    function fmtTime(iso) { try { return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); } catch { return ""; } }
+
+    // =========================================================================
+    // SCREEN VIEWS
+    // =========================================================================
+    function renderLanding(cfg) {
+      const stars = Array.from({ length: 8 }).map(() => `<svg width="20" height="20"><use href="#so"></use></svg>`).join("");
+      return `
+        <header class="hd" style="justify-content:space-between;padding:0 12px 0 18px">
+          <a href="#home" data-action="go-landing" class="d" style="display:flex;align-items:center;gap:6px;font-size:23px;font-weight:800;text-decoration:none;letter-spacing:.5px">${renderBrandLogo(cfg)}${esc(cfg.identity.brandName)}</a>
+          <div style="display:flex;align-items:center;gap:8px">
+            ${!state.user
+              ? `<button data-action="go-login" class="btn" style="height:44px;padding:0 18px;background:#fff;font-size:15px;box-shadow:0 3px 8px rgba(53,64,74,.14)">${esc(cfg.landing.loginBtn)}</button>`
+              : `<button data-action="go-persona" class="btn" style="height:40px;padding:0 14px;background:#fff;font-size:13px;gap:6px;box-shadow:0 3px 8px rgba(53,64,74,.14)"><span style="width:8px;height:8px;border-radius:50%;background:var(--online-dot)"></span>${esc(state.user.nickname)}</button>`
+            }
+            <button class="ic" data-action="toggle-menu" aria-label="menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+          </div>
+        </header>
+
+        ${state.menuOpen ? `
+          <div class="sh" style="position:absolute;top:72px;right:12px;width:210px;background:#fff;border-radius:20px;padding:10px;z-index:50;display:flex;flex-direction:column;gap:6px">
+            ${state.user ? `<button class="btn by" data-action="go-persona" style="height:40px;font-size:14px">Edit Persona</button>` : ""}
+            <button class="btn pk" data-action="start-chat" style="height:40px;font-size:14px">${esc(cfg.landing.ctaPrimary)}</button>
+            ${state.user ? `<button class="btn" data-action="logout" style="height:38px;font-size:13px;background:#EEF6FC">Logout</button>` : ""}
+          </div>
+        ` : ""}
+
+        <section style="position:relative;padding:20px 22px 0">
+          <div class="k cut" aria-hidden="true" style="position:absolute;right:22px;top:18px;font-size:46px;transform:rotate(8deg);background:linear-gradient(#EAF7E3,#8CCBA4);-webkit-background-clip:text;background-clip:text;color:transparent">${esc(cfg.identity.krHero)}</div>
+          <div style="display:inline-block;transform:rotate(-3deg)"><span class="d" style="background:#DCEFFC;padding:0 9px;font-size:21px;font-weight:800">${esc(cfg.identity.badge1)}</span><br><span class="g" style="background:#F8E7A2;padding:0 9px;margin-left:16px;font-size:17px;font-weight:700">${esc(cfg.identity.badge2)}</span></div>
+          <h1 class="d" style="width:100%;margin:14px 0 0;font-size:50px;line-height:.98;font-weight:800;letter-spacing:-.5px">${esc(cfg.landing.heroLine1)}<br>${esc(cfg.landing.heroLine2)}<br>${esc(cfg.landing.heroLine3)}<br><span style="display:inline-block;background:linear-gradient(transparent 52%,#F8E7A2 52%);padding:0 6px">${esc(cfg.landing.heroHighlight)}</span></h1>
+          <p style="margin:16px 0 0;font-size:16px;line-height:1.5;max-width:330px">${esc(cfg.landing.heroDesc)}</p>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px">
+            <button data-action="start-chat" class="btn" style="height:54px;font-size:18px;letter-spacing:.5px;background:linear-gradient(var(--by-top),var(--by-bot));box-shadow:0 6px 14px rgba(53,64,74,.2),inset 0 2px 0 #fff">${esc(cfg.landing.ctaPrimary)}</button>
+            <button data-action="scroll-how" class="btn" style="height:48px;font-size:16px;letter-spacing:.5px;background:#fff;box-shadow:0 4px 10px rgba(53,64,74,.12)">${esc(cfg.landing.ctaSecondary)}</button>
+          </div>
+        </section>
+
+        <section style="position:relative;height:330px;margin:28px 22px 0" aria-hidden="true">
+          <div style="position:absolute;left:30px;top:14px;width:290px;height:290px;border-radius:30px;background:linear-gradient(#FFF6CF,#F8E7A2);transform:rotate(5deg);box-shadow:0 8px 18px rgba(53,64,74,.14)"></div>
+          <div style="position:absolute;left:6px;top:40px;width:244px;height:262px;border-radius:22px;background:#fff;transform:rotate(-3deg);overflow:hidden;box-shadow:0 10px 22px rgba(53,64,74,.2)">
+            <div class="d" style="height:38px;background:linear-gradient(var(--hd-top),var(--hd-bot));display:flex;align-items:center;gap:7px;padding:0 14px;font-size:15px;font-weight:800"><span style="width:9px;height:9px;border-radius:50%;background:var(--online-dot)"></span>${esc(cfg.landing.mockupName)}</div>
+            <div style="padding:10px 12px;height:224px;background:var(--grid-line);display:flex;flex-direction:column;gap:9px">
+              <div class="bb gr" style="align-self:flex-start">${esc(cfg.landing.mockupMsg1)}</div>
+              <div class="bb pk" style="align-self:flex-end">${esc(cfg.landing.mockupMsg2)}</div>
+              <div class="bb gr" style="align-self:flex-start">${esc(cfg.landing.mockupMsg3)}</div>
+              <div class="bb pk" style="align-self:flex-end">${esc(cfg.landing.mockupMsg4)}</div>
+              <div class="bb gr" style="align-self:flex-start;display:flex;gap:4px;padding:10px"><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main);opacity:.35"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main);opacity:.6"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main)"></i></div>
+            </div>
+          </div>
+          ${renderMascot(cfg, 104, "cut", "position:absolute;right:4px;top:-8px;transform:rotate(6deg)")}
+          <div style="position:absolute;right:12px;bottom:12px;width:62px;height:62px;border-radius:50%;background:#fff;border:3px solid #FFF3C4;box-shadow:0 5px 12px rgba(53,64,74,.16);display:flex;align-items:center;justify-content:center"><svg width="40" height="40"><use href="#sm"></use></svg></div>
+          <div style="position:absolute;left:-2px;bottom:2px;transform:rotate(-4deg)"><span class="d" style="background:var(--bg-color);padding:0 8px;font-size:20px;font-weight:800;box-shadow:0 3px 8px rgba(53,64,74,.12)">${esc(cfg.landing.mockupName)}</span><br><span class="g" style="background:#F8E7A2;padding:0 8px;margin-left:14px;font-size:16px;font-weight:700">${esc(cfg.landing.mockupRole)}</span></div>
+          <svg width="34" height="34" style="position:absolute;left:-4px;top:0;transform:rotate(-14deg)"><use href="#sy"></use></svg>
+          <svg width="26" height="26" style="position:absolute;left:262px;top:130px"><use href="#sp"></use></svg>
+          <svg width="22" height="22" style="position:absolute;left:176px;bottom:0;transform:rotate(12deg)"><use href="#sp"></use></svg>
+        </section>
+
+        <section style="margin:26px 22px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+          <div class="card" style="background:linear-gradient(#fff,#DCEFFC)"><b>${padStat(state.stats.registered)}</b><span>${esc(cfg.landing.stat1Label)}</span></div>
+          <div class="card" style="background:linear-gradient(#FFF8D6,#F8E7A2)"><b>${padStat(state.stats.online)}</b><span>${esc(cfg.landing.stat2Label)}</span></div>
+          <div class="card" style="background:linear-gradient(#EAF7E3,#CDE7D5)"><b>${padStat(state.stats.active_chats)}</b><span>${esc(cfg.landing.stat3Label)}</span></div>
+        </section>
+
+        <section id="how-it-works" style="margin:32px 22px 28px">
+          <h2 class="d" style="display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:32px;font-weight:800">${esc(cfg.landing.howTitle)}<svg width="26" height="26" aria-hidden="true"><use href="#sy"></use></svg></h2>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="step" style="background:linear-gradient(#fff,#DCEFFC)"><div class="num">1</div>${esc(cfg.landing.step1)}</div>
+            <div class="step" style="background:linear-gradient(#FFF8D6,#F8E7A2)"><div class="num">2</div>${esc(cfg.landing.step2)}</div>
+            <div class="step" style="background:linear-gradient(var(--pk-top),var(--pk-bot))"><div class="num">3</div>${esc(cfg.landing.step3)}</div>
+            <div class="step" style="background:linear-gradient(var(--gr-top),var(--gr-bot))"><div class="num">4</div>${esc(cfg.landing.step4)}</div>
+            <div class="step" style="background:linear-gradient(#fff,#DCEFFC)"><div class="num">5</div>${esc(cfg.landing.step5)}</div>
+          </div>
+        </section>
+
+        <footer style="margin-top:auto;flex:none;padding:18px 22px 8px;background:linear-gradient(var(--ft-top),var(--ft-bot));box-shadow:0 -4px 14px rgba(248,231,162,.7)">
+          <div class="d" style="display:flex;align-items:center;gap:6px;font-size:22px;font-weight:800">${renderBrandLogo(cfg)}${esc(cfg.identity.brandName)}</div>
+          <div class="g" style="font-size:19px;margin-top:2px">${esc(cfg.identity.tagline)}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px;font-weight:800">
+            <a href="#guidelines" data-legal="guidelines" style="text-decoration:underline">${esc(cfg.legal.guidelinesTitle)}</a>
+            <a href="#privacy" data-legal="privacy" style="text-decoration:underline">${esc(cfg.legal.privacyTitle)}</a>
+            <a href="#terms" data-legal="terms" style="text-decoration:underline">${esc(cfg.legal.termsTitle)}</a>
+            <a href="#faq" data-legal="faq" style="text-decoration:underline">${esc(cfg.legal.faqTitle)}</a>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:14px" aria-hidden="true">${stars}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;font-size:13px;font-weight:600">
+            <span>${esc(cfg.identity.copyright)}</span>
+            <button aria-label="sparkle" data-action="open-dev" style="width:44px;height:44px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2" stroke-linejoin="round" opacity=".5"><path d="M12 2c.8 5.2 2.8 7.2 8 8-5.2.8-7.2 2.8-8 8-.8-5.2-2.8-7.2-8-8 5.2-.8 7.2-2.8 8-8z"></path></svg>
+            </button>
+          </div>
+        </footer>
+      `;
+    }
+
+    function renderLogin(cfg) {
+      const stars = Array.from({ length: 8 }).map(() => `<svg width="20" height="20"><use href="#so"></use></svg>`).join("");
+      return `
+        <header class="hd" style="padding-left:18px">
+          <a href="#home" data-action="go-landing" class="d" style="display:flex;align-items:center;gap:6px;font-size:23px;font-weight:800;text-decoration:none;letter-spacing:.5px">${renderBrandLogo(cfg)}${esc(cfg.identity.brandName)}</a>
+        </header>
+        <section style="position:relative;padding:24px 22px 0">
+          <div class="k cut" aria-hidden="true" style="position:absolute;right:26px;top:26px;font-size:48px;transform:rotate(8deg);background:linear-gradient(#EAF7E3,#8CCBA4);-webkit-background-clip:text;background-clip:text;color:transparent">${esc(cfg.identity.krSub)}</div>
+          <div style="display:inline-block;transform:rotate(-3deg)"><span class="d" style="background:#DCEFFC;padding:0 9px;font-size:20px;font-weight:800">${esc(cfg.login.badge1)}</span><br><span class="g" style="background:#F8E7A2;padding:0 9px;margin-left:16px;font-size:17px;font-weight:700">${esc(cfg.login.badge2)}</span></div>
+          <h1 class="d" style="margin:12px 0 0;font-size:46px;line-height:.98;font-weight:800">${esc(cfg.login.titleLine1)}<br>${esc(cfg.login.titleLine2)}</h1>
+        </section>
+        <form id="auth-form" class="sh" style="position:relative;margin:34px 22px 0;background:#fff;border-radius:var(--card-r);padding:18px">
+          ${renderMascot(cfg, 86, "cut", "position:absolute;right:14px;top:-52px;transform:rotate(6deg)")}
+          <div style="display:flex;gap:4px;padding:4px;background:#EEF6FC;border-radius:999px;box-shadow:inset 0 2px 5px rgba(53,64,74,.1)">
+            <button type="button" data-action="auth-mode-login" class="${state.authMode === "login" ? "btn by" : "btn"}" style="flex:1;height:44px;font-size:15px;${state.authMode === "login" ? "box-shadow:0 3px 8px rgba(53,64,74,.14),inset 0 2px 0 #fff" : "background:transparent"}">${esc(cfg.login.tabLogin)}</button>
+            <button type="button" data-action="auth-mode-register" class="${state.authMode === "register" ? "btn by" : "btn"}" style="flex:1;height:44px;font-size:15px;${state.authMode === "register" ? "box-shadow:0 3px 8px rgba(53,64,74,.14),inset 0 2px 0 #fff" : "background:transparent"}">${esc(cfg.login.tabRegister)}</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;margin-top:18px">
+            <label><span class="lb">${esc(cfg.login.usnLabel)}</span><input id="usn-inp" class="fld" value="${esc(state.usnInput)}" placeholder="${esc(cfg.login.usnPlaceholder)}" autocomplete="username" required /></label>
+            <label><span class="lb">${esc(cfg.login.pinLabel)}</span><input id="pin-inp" class="fld" type="password" value="${esc(state.pinInput)}" placeholder="${esc(cfg.login.pinPlaceholder)}" autocomplete="${state.authMode === "login" ? "current-password" : "new-password"}" required /></label>
+          </div>
+          ${state.authError ? `<div style="margin-top:12px;padding:8px 12px;border-radius:12px;background:#FDE9EF;color:#9F2C4C;font-size:13px;font-weight:700">${esc(state.authError)}</div>` : ""}
+          <button type="submit" ${state.authLoading ? "disabled" : ""} class="btn pk" style="width:100%;margin-top:20px;height:54px;font-size:18px;letter-spacing:.5px;box-shadow:0 6px 14px rgba(53,64,74,.18),inset 0 2px 0 #fff">${state.authLoading ? "..." : esc(state.authMode === "login" ? cfg.login.btnLogin : cfg.login.btnRegister)}</button>
+          <button type="button" data-action="open-forgot" style="display:block;width:100%;border:0;background:transparent;margin-top:12px;text-align:center;font-size:14px;font-weight:800;line-height:44px;color:var(--text-main)">${esc(cfg.login.forgotText)}</button>
+          <svg width="40" height="40" aria-hidden="true" style="position:absolute;left:-8px;bottom:-14px"><use href="#sm"></use></svg>
+        </form>
+        <div class="g" style="margin-top:22px;text-align:center;font-size:18px">${esc(cfg.login.bottomNote)}</div>
+        <div class="ft" aria-hidden="true">${stars}</div>
+      `;
+    }
+
+    function renderPersona(cfg) {
+      const stars = Array.from({ length: 8 }).map(() => `<svg width="20" height="20"><use href="#so"></use></svg>`).join("");
+      const tiles = AVATAR_PRESETS.map((ap) => {
+        const sel = state.pAvatarType === "preset" && state.pAvatarValue === ap.id;
+        return `<button type="button" class="tl" data-preset="${ap.id}" data-bg="${ap.bg}" aria-label="${esc(ap.label)}" style="background:${ap.bg};box-shadow:${sel ? "0 0 0 4px #F8E7A2, 0 4px 10px rgba(53,64,74,.12)" : "0 4px 10px rgba(53,64,74,.12)"}">${renderAvatar("preset", ap.id, cfg, 52)}</button>`;
+      }).join("");
+
+      return `
+        <header class="hd" style="justify-content:space-between">
+          <button class="ic" data-action="go-landing" aria-label="back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
+          <div class="d" style="font-size:21px;font-weight:800;letter-spacing:.5px">${esc(cfg.persona.headerTitle)}</div>
+          <div style="width:44px"></div>
+        </header>
+        <form id="persona-form" style="padding:16px 22px 24px">
+          <p style="margin:0;font-size:15px;line-height:1.45">${esc(cfg.persona.intro)}</p>
+          <div class="sh" style="display:flex;align-items:center;gap:14px;margin-top:14px;background:#fff;border-radius:24px;padding:14px 16px">
+            <div style="position:relative;flex:none;width:84px;height:84px">
+              <div style="width:84px;height:84px;border-radius:50%;background:${esc(state.pAvatarBg)};border:4px solid #FFF3C4;display:flex;align-items:center;justify-content:center;overflow:hidden">${renderAvatar(state.pAvatarType, state.pAvatarValue, cfg, 62)}</div>
+              <button type="button" class="ic" data-action="pick-avatar" aria-label="edit avatar" style="position:absolute;right:-6px;bottom:-4px;width:30px;height:30px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"></path></svg></button>
+            </div>
+            <div style="min-width:0">
+              <div id="persona-preview-nick" class="d" style="font-size:22px;font-weight:800;line-height:1.1;overflow:hidden;text-overflow:ellipsis">${esc(state.pNickname || "strawberry_milk")}</div>
+              <div id="persona-preview-status" class="g by" style="display:${state.pStatus ? "inline-block" : "none"};margin-top:6px;border-radius:999px;padding:0 12px;font-size:17px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(state.pStatus)}</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
+            <label><span class="lb">${esc(cfg.persona.nicknameLabel)}</span><input id="p-nick-inp" class="fld" value="${esc(state.pNickname)}" maxlength="30" required /></label>
+            <label><span class="lb">${esc(cfg.persona.statusLabel)}</span><input id="p-stat-inp" class="fld" value="${esc(state.pStatus)}" maxlength="60" placeholder="overthinking a plot" /></label>
+          </div>
+          <div class="lb" style="margin-top:16px">${esc(cfg.persona.avatarLabel)}</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+            ${tiles}
+            <button type="button" class="tl" data-action="pick-avatar" aria-label="upload avatar" style="background:${state.pAvatarType === "upload" ? "#fff" : "rgba(255,255,255,.55)"};border:${state.pAvatarType === "upload" ? "3px solid #F8E7A2" : "2px dashed #8FC3E6"};flex-direction:column;gap:2px;font-size:11px;font-weight:800;color:var(--text-main);overflow:hidden">
+              ${state.pAvatarType === "upload" && state.pAvatarValue
+                ? `<img src="${esc(state.pAvatarValue)}" alt="uploaded" style="width:100%;height:100%;object-fit:cover" />`
+                : `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>${esc(cfg.persona.uploadLabel)}`
+              }
+            </button>
+            <input id="avatar-file-inp" type="file" accept="image/*" style="display:none" />
+          </div>
+          <button type="submit" ${state.personaSaving ? "disabled" : ""} class="btn by" style="width:100%;margin-top:18px;height:54px;font-size:18px;letter-spacing:.5px;box-shadow:0 6px 14px rgba(53,64,74,.2),inset 0 2px 0 #fff">${state.personaSaving ? "..." : esc(cfg.persona.saveBtn)}</button>
+          <div class="g" style="margin-top:10px;text-align:center;font-size:17px">${esc(cfg.persona.bottomNote)}</div>
+        </form>
+        <div class="ft" aria-hidden="true">${stars}</div>
+      `;
+    }
+
+    function renderWaiting(cfg) {
+      const stars = Array.from({ length: 8 }).map(() => `<svg width="20" height="20"><use href="#so"></use></svg>`).join("");
+      return `
+        <header class="hd" style="justify-content:space-between;padding-left:18px">
+          <a href="#home" data-action="cancel-search" class="d" style="display:flex;align-items:center;gap:6px;font-size:23px;font-weight:800;text-decoration:none;letter-spacing:.5px">${renderBrandLogo(cfg)}${esc(cfg.identity.brandName)}</a>
+          <button class="ic" data-action="cancel-to-persona" aria-label="persona"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+        </header>
+        <section style="position:relative;flex:none;height:300px;margin-top:8px" aria-hidden="true">
+          <div class="ring"></div><div class="ring" style="animation-delay:.8s"></div><div class="ring" style="animation-delay:1.6s"></div>
+          <div class="sh" style="position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:#fff;border:6px solid #FFF3C4;display:flex;align-items:center;justify-content:center;overflow:hidden">${renderMascot(cfg, 96)}</div>
+          <div class="bb gr" style="position:absolute;left:30px;top:34px;transform:rotate(-8deg)">hi?</div>
+          <div class="bb pk" style="position:absolute;right:34px;top:54px;transform:rotate(6deg)">...</div>
+          <svg width="48" height="48" style="position:absolute;left:46px;bottom:26px"><use href="#sm"></use></svg>
+          <div class="k cut" style="position:absolute;right:28px;bottom:22px;font-size:34px;transform:rotate(-8deg);background:linear-gradient(#EAF7E3,#8CCBA4);-webkit-background-clip:text;background-clip:text;color:transparent">${esc(cfg.identity.krSub)}</div>
+          <svg width="30" height="30" style="position:absolute;left:150px;top:6px;transform:rotate(-12deg)"><use href="#sy"></use></svg>
+          <svg width="22" height="22" style="position:absolute;right:92px;bottom:2px"><use href="#sp"></use></svg>
+        </section>
+        <h1 class="d" style="margin:4px 22px 0;text-align:center;font-size:40px;line-height:1;font-weight:800">${esc(cfg.waiting.titleLine1)}<br><span style="display:inline-block;background:linear-gradient(transparent 52%,#F8E7A2 52%);padding:0 6px">${esc(cfg.waiting.titleHighlight)}</span></h1>
+        <p style="margin:12px auto 0;max-width:270px;text-align:center;font-size:16px;line-height:1.5">${esc(cfg.waiting.subtitle)}</p>
+        <div id="wait-timer-pill" class="g sh" style="align-self:center;display:flex;align-items:center;gap:8px;margin-top:14px;background:#fff;border-radius:999px;padding:2px 16px;font-size:18px;font-weight:700"><i style="width:9px;height:9px;border-radius:50%;background:var(--online-dot)"></i>${esc(cfg.waiting.statusPrefix)} · ${fmtTimer(state.waitSeconds)}</div>
+        <div class="sh" style="display:flex;align-items:center;gap:12px;margin:16px 40px 0;background:#fff;border-radius:22px;padding:10px 16px">
+          <div style="flex:none;width:42px;height:42px;border-radius:50%;background:${esc(state.user?.avatar_bg || "#F5C8D7")};display:flex;align-items:center;justify-content:center;overflow:hidden">${renderAvatar(state.user?.avatar_type, state.user?.avatar_value, cfg, 34)}</div>
+          <div style="line-height:1.15"><div style="font-size:12px;font-weight:800;letter-spacing:.5px">${esc(cfg.waiting.chattingAsLabel)}</div><div class="d" style="font-size:18px;font-weight:800">${esc(state.user?.nickname || "stranger")}</div></div>
+        </div>
+        <button data-action="cancel-search" class="btn" style="margin:18px 22px 20px;height:54px;background:#fff;font-size:17px;letter-spacing:.5px;box-shadow:0 5px 12px rgba(53,64,74,.16)">${esc(cfg.waiting.cancelBtn)}</button>
+        <div class="ft" aria-hidden="true">${stars}</div>
+      `;
+    }
+
+    function renderChat(cfg) {
+      const msgHtml = state.messages.map((m) => {
+        const isMe = state.user && m.sender_id === state.user.id;
+        return `
+          <div class="${isMe ? "m me" : "m"}">
+            <div class="av" style="background:${esc(isMe ? (state.user?.avatar_bg || "#F5C8D7") : (state.partner?.avatar_bg || "#fff"))}">${renderAvatar(isMe ? state.user?.avatar_type : state.partner?.avatar_type, isMe ? state.user?.avatar_value : state.partner?.avatar_value, cfg, 30)}</div>
+            <div>
+              ${!isMe ? `<div class="nm">${esc(state.partner?.nickname || "stranger")}</div>` : ""}
+              <div class="row">
+                <div class="${isMe ? "bub pk" : "bub gr"}">${esc(m.content)}</div>
+                <span class="t">${fmtTime(m.created_at)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const bannerText = state.roomEndedReason
+        ? (state.roomEndedReason === "skipped" ? "stranger skipped this chat" : state.roomEndedReason === "disconnected" ? "stranger disconnected" : "conversation ended")
+        : cfg.chat.systemBanner;
+
+      return `
+        <div style="display:flex;flex-direction:column;height:100vh;max-height:100vh;position:relative">
+          <header class="hd" style="gap:8px;padding:0 10px">
+            <button class="ic" data-action="end-chat" aria-label="back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
+            <div class="av" style="width:42px;height:42px;border:2px solid #fff;background:${esc(state.partner?.avatar_bg || "#fff")}">${renderAvatar(state.partner?.avatar_type, state.partner?.avatar_value, cfg, 34)}</div>
+            <div style="flex:1;min-width:0;line-height:1.15">
+              <div class="d" style="font-size:19px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(state.partner?.nickname || "stranger")}</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700"><i style="width:8px;height:8px;border-radius:50%;background:${state.roomEndedReason ? "#E893A7" : "var(--online-dot)"}"></i>${esc(state.roomEndedReason ? (state.roomEndedReason === "disconnected" ? cfg.chat.disconnectedLabel : cfg.chat.endedLabel) : cfg.chat.connectedLabel)}</div>
+            </div>
+            <button class="ic" data-action="toggle-chat-menu" aria-label="more options"><svg width="24" height="24" viewBox="0 0 24 24" fill="var(--text-main)"><circle cx="12" cy="5" r="2.2"></circle><circle cx="12" cy="12" r="2.2"></circle><circle cx="12" cy="19" r="2.2"></circle></svg></button>
+          </header>
+
+          ${state.chatMenuOpen ? `
+            <div class="sh" style="position:absolute;top:72px;right:10px;width:200px;background:#fff;border-radius:18px;padding:10px;z-index:40;display:flex;flex-direction:column;gap:6px">
+              ${state.partner?.status_message ? `<div style="padding:6px 10px;border-radius:12px;background:#EEF6FC;font-size:12px;font-weight:700">"${esc(state.partner.status_message)}"</div>` : ""}
+              <button class="btn by" data-action="open-report" style="height:38px;font-size:13px">Report User</button>
+              <button class="btn pk" data-action="block-user" style="height:38px;font-size:13px">Block & End Chat</button>
+            </div>
+          ` : ""}
+
+          ${renderMascot(cfg, 58, "cut", "position:absolute;right:62px;top:44px;z-index:3;transform:rotate(-6deg);pointer-events:none")}
+          <div class="g" style="position:relative;z-index:1;flex:none;align-self:center;margin:16px 0 8px;background:linear-gradient(#FFF6CF,#F8E7A2);border-radius:999px;padding:0 16px;font-size:16px;font-weight:700;box-shadow:0 4px 10px rgba(53,64,74,.12)">${esc(bannerText)}</div>
+          <div style="position:absolute;right:12px;top:108px;z-index:1;width:46px;height:46px;border-radius:50%;background:#fff;border:3px solid #FFF3C4;box-shadow:0 5px 12px rgba(53,64,74,.16);display:flex;align-items:center;justify-content:center;pointer-events:none" aria-hidden="true"><svg width="28" height="28"><use href="#sm"></use></svg></div>
+
+          <div id="chat-scroll-area" style="position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:8px 12px 12px">
+            ${msgHtml}
+            ${state.partnerTyping && !state.roomEndedReason ? `
+              <div class="m" style="align-items:center">
+                <div class="av" style="background:${esc(state.partner?.avatar_bg || "#fff")}">${renderAvatar(state.partner?.avatar_type, state.partner?.avatar_value, cfg, 30)}</div>
+                <div class="bub gr" style="display:flex;gap:4px;padding:13px 14px"><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main);opacity:.35"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main);opacity:.6"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main)"></i></div>
+                <span class="g" style="font-size:16px;font-weight:700;color:var(--text-muted)">${esc(cfg.chat.typingLabel)}</span>
+              </div>
+            ` : ""}
+          </div>
+
+          <div style="position:relative;z-index:2;flex:none;display:flex;gap:10px;padding:6px 12px 10px">
+            <button class="pill by" data-action="skip-chat">${esc(cfg.chat.skipBtn)}</button>
+            <button class="pill pk" data-action="end-chat">${esc(cfg.chat.endBtn)}</button>
+          </div>
+
+          ${(state.emojiOpen || state.stickerOpen) ? `
+            <div class="sh" style="margin:0 12px 8px;padding:8px 12px;background:#fff;border-radius:18px;display:flex;flex-wrap:wrap;gap:8px;z-index:10">
+              ${(state.emojiOpen
+                ? ["( >w< )", "( :3 )", "( ^_^ )", "✨", "🍓", "💛", "🌸", "🫶", "🥺", "🍵"]
+                : ["hi! 👋", "siapa karaktermu?", "boleh kenalan?", "brb sebentar~", "seru banget! ✨"]
+              ).map((item) => `<button type="button" data-quick="${esc(item)}" data-qtype="${state.emojiOpen ? "emoji" : "sticker"}" style="border:0;border-radius:999px;padding:5px 11px;background:#EEF6FC;font-size:13px;font-weight:700;color:var(--text-main)">${esc(item)}</button>`).join("")}
+            </div>
+          ` : ""}
+
+          <form id="chat-form" style="position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px 18px;background:linear-gradient(var(--ft-top),var(--ft-bot));box-shadow:0 -4px 14px rgba(248,231,162,.7)">
+            <button type="button" class="ic" data-action="toggle-sticker" aria-label="add"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></button>
+            <div style="position:relative;flex:1">
+              <input id="chat-msg-inp" aria-label="message" value="${esc(state.msgInput)}" ${state.roomEndedReason ? "disabled" : ""} placeholder="${esc(state.roomEndedReason ? "chat ended" : cfg.chat.inputPlaceholder)}" style="width:100%;height:44px;border:0;border-radius:999px;background:#fff;padding:0 48px 0 16px;font:600 15px var(--font-body);color:var(--text-main);box-shadow:inset 0 2px 5px rgba(53,64,74,.1);outline:none" />
+              <button type="button" data-action="toggle-emoji" aria-label="emoji" style="position:absolute;right:2px;top:0;width:44px;height:44px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9" fill="#F8E7A2" stroke="none"></circle><circle cx="9" cy="10" r=".7" fill="var(--text-main)"></circle><circle cx="15" cy="10" r=".7" fill="var(--text-main)"></circle><path d="M8.5 14q3.5 3.5 7 0"></path></svg></button>
+            </div>
+            <button type="submit" class="ic" aria-label="send" ${state.roomEndedReason ? "disabled" : ""} style="background:linear-gradient(var(--pk-top),var(--pk-bot))"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+          </form>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MODALS & DEVELOPER DASHBOARD
+    // =========================================================================
+    function renderModals() {
+      let html = "";
+      if (state.legalModal) {
+        html += `<div class="modal-backdrop" data-action="close-legal"><div class="modal-card" data-stop="1">
+          <h3 class="d" style="margin:0 0 10px;font-size:22px">${esc(state.legalModal.title)}</h3>
+          <p style="margin:0 0 16px;font-size:14px;line-height:1.55">${esc(state.legalModal.body)}</p>
+          <button class="btn by" data-action="close-legal" style="width:100%;height:42px">Close</button>
+        </div></div>`;
+      }
+      if (state.forgotModal) {
+        html += `<div class="modal-backdrop" data-action="close-forgot"><div class="modal-card" data-stop="1">
+          <h3 class="d" style="margin:0 0 10px;font-size:22px">Forgot PIN?</h3>
+          <p style="margin:0 0 16px;font-size:14px;line-height:1.55">Karena EOMNYMOUS bersifat anonim tanpa email/nomor HP, PIN tidak dapat direset otomatis. Anda dapat membuat akun USN baru kapan saja.</p>
+          <button class="btn by" data-action="close-forgot" style="width:100%;height:42px">OK</button>
+        </div></div>`;
+      }
+      if (state.reportModalOpen) {
+        html += `<div class="modal-backdrop" data-action="close-report"><form id="report-form" class="modal-card" data-stop="1">
+          <h3 class="d" style="margin:0 0 12px;font-size:22px">Report User</h3>
+          <label class="lb">REASON</label>
+          <select id="report-reason" class="fld" style="margin-bottom:12px">
+            <option ${state.reportReason === "Spam / Bot" ? "selected" : ""}>Spam / Bot</option>
+            <option ${state.reportReason === "Harassment / Rude" ? "selected" : ""}>Harassment / Rude</option>
+            <option ${state.reportReason === "Inappropriate Content" ? "selected" : ""}>Inappropriate Content</option>
+            <option ${state.reportReason === "Other" ? "selected" : ""}>Other</option>
+          </select>
+          <label class="lb">DETAILS (OPTIONAL)</label>
+          <textarea id="report-details" class="dev-input" rows="3" placeholder="Ceritakan singkat masalahnya..." style="margin-bottom:14px">${esc(state.reportDetails)}</textarea>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="btn" data-action="close-report" style="flex:1;height:42px;background:#EEF6FC">Cancel</button>
+            <button type="submit" class="btn pk" style="flex:1;height:42px">Submit Report</button>
+          </div>
+        </form></div>`;
+      }
+      if (state.devPinModal) {
+        html += `<div class="modal-backdrop" data-action="close-dev-pin"><form id="dev-pin-form" class="modal-card" data-stop="1">
+          <h3 class="d" style="margin:0 0 8px;font-size:22px">Developer Access</h3>
+          <p style="margin:0 0 14px;font-size:13px;color:#4A5661">Masukkan PIN Developer untuk membuka CMS & pengaturan backend.</p>
+          <input id="dev-pin-inp" class="fld" type="password" value="${esc(state.devPinInput)}" placeholder="••••" autofocus required />
+          ${state.devPinError ? `<div style="margin-top:10px;font-size:12px;font-weight:700;color:#9F2C4C">${esc(state.devPinError)}</div>` : ""}
+          <div style="display:flex;gap:8px;margin-top:16px">
+            <button type="button" class="btn" data-action="close-dev-pin" style="flex:1;height:44px;background:#EEF6FC">Cancel</button>
+            <button type="submit" ${state.devBusy ? "disabled" : ""} class="btn by" style="flex:1;height:44px">${state.devBusy ? "..." : "Unlock"}</button>
+          </div>
+        </form></div>`;
+      }
+      if (state.devDashboardOpen) {
+        html += renderDevDashboard();
+      }
+      return html;
+    }
+
+    function renderDevDashboard() {
+      const dc = state.draftConfig;
+      const tabs = [
+        ["identity", "Identity & Media"],
+        ["colors", "Colors"],
+        ["typography", "Typography & Layout"],
+        ["wording", "All Wording"],
+        ["reports", "Reports"],
+        ["setup", "Security & Supabase"]
+      ].map(([id, lbl]) => `<button type="button" data-devtab="${id}" style="border:0;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;background:${state.devTab === id ? "#35404A" : "#fff"};color:${state.devTab === id ? "#fff" : "#35404A"};box-shadow:0 2px 5px rgba(0,0,0,0.06)">${lbl}</button>`).join("");
+
+      let body = "";
+      if (state.devTab === "identity") {
+        const fields = [
+          ["brandName", "Brand Name"], ["krHero", "Korean Sticker (Landing)"], ["krSub", "Korean Sticker (Login/Wait)"],
+          ["badge1", "Badge Line 1"], ["badge2", "Badge Line 2"], ["tagline", "Footer Tagline"], ["copyright", "Copyright Text"]
+        ].map(([k, lbl]) => `<label><span class="lb">${lbl}</span><input class="dev-input" data-dsec="identity" data-dkey="${k}" value="${esc(dc.identity[k])}" /></label>`).join("");
+        body = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">${fields}
+          <div><span class="lb">Custom Logo (Upload to Storage)</span><input type="file" accept="image/*" data-devupload="customLogoUrl" />
+          ${dc.identity.customLogoUrl ? `<button type="button" data-action="reset-logo" style="margin-top:4px;font-size:11px;border:0;background:#FDE9EF;padding:3px 8px;border-radius:8px">Reset Default Star</button>` : ""}</div>
+          <div><span class="lb">Custom Mascot (Upload to Storage)</span><input type="file" accept="image/*" data-devupload="customMascotUrl" />
+          ${dc.identity.customMascotUrl ? `<button type="button" data-action="reset-mascot" style="margin-top:4px;font-size:11px;border:0;background:#FDE9EF;padding:3px 8px;border-radius:8px">Reset Default Mascot</button>` : ""}</div>
+        </div>`;
+      } else if (state.devTab === "colors") {
+        const cmap = {
+          bgColor: "Grid Background", gridLine: "Grid Line", hdTop: "Header Top", hdBot: "Header Bottom",
+          ftTop: "Footer Top", ftBot: "Footer Bottom", textMain: "Text Primary", textMuted: "Text Muted",
+          grTop: "Partner Bubble Top", grBot: "Partner Bubble Bottom", pkTop: "Self Bubble Top", pkBot: "Self Bubble Bottom",
+          byTop: "Button Yellow Top", byBot: "Button Yellow Bottom", accentPink: "Accent Pink", onlineDot: "Online Dot"
+        };
+        body = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">${Object.entries(cmap).map(([k, lbl]) =>
+          `<label style="display:flex;align-items:center;justify-content:space-between;background:#F6FAFD;padding:8px 10px;border-radius:12px"><span style="font-size:12px;font-weight:700">${lbl}</span><input type="color" data-dsec="theme" data-dkey="${k}" value="${esc(dc.theme[k])}" style="border:0;width:34px;height:28px;background:transparent" /></label>`
+        ).join("")}</div>`;
+      } else if (state.devTab === "typography") {
+        body = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+          <label><span class="lb">Display Font</span><select class="dev-input" data-dsec="typography" data-dkey="displayFont">
+            <option value="'Baloo 2', 'Nunito', sans-serif" ${dc.typography.displayFont.includes("Baloo 2") ? "selected" : ""}>Baloo 2 (Default)</option>
+            <option value="'Fredoka', 'Nunito', sans-serif" ${dc.typography.displayFont.includes("Fredoka") ? "selected" : ""}>Fredoka</option>
+            <option value="'Poppins', sans-serif" ${dc.typography.displayFont.includes("Poppins") ? "selected" : ""}>Poppins</option>
+            <option value="'Quicksand', sans-serif" ${dc.typography.displayFont.includes("Quicksand") ? "selected" : ""}>Quicksand</option>
+          </select></label>
+          <label><span class="lb">Handwriting Font</span><select class="dev-input" data-dsec="typography" data-dkey="handFont">
+            <option value="'Gaegu', 'Nunito', cursive" ${dc.typography.handFont.includes("Gaegu") ? "selected" : ""}>Gaegu (Default)</option>
+            <option value="'Patrick Hand', cursive" ${dc.typography.handFont.includes("Patrick Hand") ? "selected" : ""}>Patrick Hand</option>
+            <option value="'Caveat', cursive" ${dc.typography.handFont.includes("Caveat") ? "selected" : ""}>Caveat</option>
+          </select></label>
+          <label><span class="lb">Body Font</span><select class="dev-input" data-dsec="typography" data-dkey="bodyFont">
+            <option value="'Nunito', system-ui, sans-serif" ${dc.typography.bodyFont.includes("Nunito") ? "selected" : ""}>Nunito (Default)</option>
+            <option value="'Inter', system-ui, sans-serif" ${dc.typography.bodyFont.includes("Inter") ? "selected" : ""}>Inter</option>
+            <option value="'Quicksand', system-ui, sans-serif" ${dc.typography.bodyFont.includes("Quicksand") ? "selected" : ""}>Quicksand</option>
+          </select></label>
+          <label><span class="lb">Frame Max Width (${dc.typography.frameWidth}px)</span><input type="range" min="360" max="480" data-dsec="typography" data-dkey="frameWidth" data-dnum="1" value="${dc.typography.frameWidth}" style="width:100%" /></label>
+          <label><span class="lb">Grid Size (${dc.typography.gridSize}px)</span><input type="range" min="20" max="48" data-dsec="typography" data-dkey="gridSize" data-dnum="1" value="${dc.typography.gridSize}" style="width:100%" /></label>
+          <label><span class="lb">Bubble Radius (${dc.typography.bubbleRadius}px)</span><input type="range" min="8" max="26" data-dsec="typography" data-dkey="bubbleRadius" data-dnum="1" value="${dc.typography.bubbleRadius}" style="width:100%" /></label>
+        </div>`;
+      } else if (state.devTab === "wording") {
+        const subTabs = [["landing", "Landing"], ["login", "Login"], ["persona", "Persona"], ["waiting", "Waiting"], ["chat", "Chat Room"], ["legal", "Footer Modals"]]
+          .map(([s, l]) => `<button type="button" data-devw="${s}" style="border:0;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;background:${state.devWordingSub === s ? "#F8E7A2" : "#EEF6FC"}">${l}</button>`).join("");
+        const subFields = Object.keys(dc[state.devWordingSub]).map((k) => {
+          const v = dc[state.devWordingSub][k];
+          return `<label><span class="lb">${esc(k)}</span>${v.length > 55
+            ? `<textarea class="dev-input" rows="2" data-dsec="${state.devWordingSub}" data-dkey="${k}">${esc(v)}</textarea>`
+            : `<input class="dev-input" data-dsec="${state.devWordingSub}" data-dkey="${k}" value="${esc(v)}" />`}</label>`;
+        }).join("");
+        body = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${subTabs}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${subFields}</div>`;
+      } else if (state.devTab === "reports") {
+        body = state.devReports.length === 0
+          ? `<div style="padding:20px;text-align:center;font-size:13px;color:#4A5661">Belum ada laporan pengguna.</div>`
+          : state.devReports.map((r) => `<div style="padding:12px;border-radius:14px;background:#F6FAFD;display:flex;justify-content:space-between;align-items:center;gap:10px">
+              <div><div style="font-weight:800;font-size:13px">${esc(r.reported_nick)} (@${esc(r.reported_usn)}) — ${esc(r.reason)}</div><div style="font-size:12px;color:#4A5661">${esc(r.details || "Tidak ada detail tambahan")}</div></div>
+              <button type="button" data-banuid="${r.reported_id}" data-banned="${r.reported_banned ? "1" : "0"}" style="border:0;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;background:${r.reported_banned ? "#CDE7D5" : "#F5C8D7"}">${r.reported_banned ? "Unban" : "Ban User"}</button>
+            </div>`).join("");
+      } else if (state.devTab === "setup") {
+        body = `<div style="display:flex;flex-direction:column;gap:16px">
+          <form id="sb-setup-form" style="padding:14px;border-radius:16px;background:#F6FAFD;display:flex;flex-direction:column;gap:10px">
+            <div class="d" style="font-size:16px;font-weight:800">Supabase Connection</div>
+            <input id="sb-url-inp" class="dev-input" value="${esc(state.sbUrl)}" placeholder="https://xxxx.supabase.co" />
+            <input id="sb-key-inp" class="dev-input" value="${esc(state.sbKey)}" placeholder="Supabase anon public key" />
+            <button type="submit" class="btn by" style="height:38px;font-size:13px">Save Connection</button>
+          </form>
+          <form id="dev-pin-change-form" style="padding:14px;border-radius:16px;background:#F6FAFD;display:flex;flex-direction:column;gap:10px">
+            <div class="d" style="font-size:16px;font-weight:800">Change Developer PIN</div>
+            <input id="dev-curr-pin" class="dev-input" type="password" placeholder="PIN saat ini" required />
+            <input id="dev-next-pin" class="dev-input" type="password" placeholder="PIN baru (min 4 karakter)" required />
+            <button type="submit" class="btn pk" style="height:38px;font-size:13px">Update PIN</button>
+          </form>
+        </div>`;
+      }
+
+      return `<div class="modal-backdrop"><div class="dev-modal-card">
+        <div style="padding:14px 18px;background:linear-gradient(#FBE8A0,#FFF3C4);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #EFE0A2">
+          <div class="d" style="font-size:20px;font-weight:800">EOMNYMOUS Developer Dashboard</div>
+          <button type="button" data-action="close-dev-dash" style="border:0;border-radius:999px;padding:6px 14px;background:#fff;font-weight:800;font-size:13px">Close</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#F6FAFD;border-bottom:1px solid #E2EEF8">${tabs}</div>
+        <div style="flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px">${body}</div>
+        <div style="padding:12px 16px;background:#fff;border-top:1px solid #E2EEF8;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end">
+          <button type="button" data-action="save-draft" ${state.devBusy ? "disabled" : ""} class="btn" style="height:42px;padding:0 16px;background:#EEF6FC;font-size:13px">Save Draft</button>
+          <button type="button" data-action="live-preview" class="btn by" style="height:42px;padding:0 16px;font-size:13px">Live Preview</button>
+          <button type="button" data-action="publish-changes" ${state.devBusy ? "disabled" : ""} class="btn pk" style="height:42px;padding:0 18px;font-size:13px">${state.devBusy ? "Publishing..." : "Publish Changes"}</button>
+        </div>
+      </div></div>`;
+    }
+
+    // =========================================================================
+    // MAIN RENDER & EVENT BINDING
+    // =========================================================================
+    function render() {
+      applyThemeVariables();
+      const cfg = state.isPreviewMode ? state.draftConfig : state.siteConfig;
+      let screenHtml = "";
+      if (state.view === "landing") screenHtml = renderLanding(cfg);
+      else if (state.view === "login") screenHtml = renderLogin(cfg);
+      else if (state.view === "persona") screenHtml = renderPersona(cfg);
+      else if (state.view === "waiting") screenHtml = renderWaiting(cfg);
+      else if (state.view === "chat") screenHtml = renderChat(cfg);
+
+      const previewBar = state.isPreviewMode ? `
+        <div style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:150;display:flex;gap:8px;background:#35404A;color:#fff;padding:8px 14px;border-radius:999px;box-shadow:0 10px 25px rgba(0,0,0,0.25);align-items:center">
+          <span style="font-size:12px;font-weight:800">LIVE PREVIEW (DRAFT)</span>
+          <button data-action="exit-preview" style="border:0;border-radius:999px;padding:4px 12px;background:#F8E7A2;color:#35404A;font-weight:800;font-size:12px">Back to Dashboard</button>
+        </div>
+      ` : "";
+
+      document.getElementById("root").innerHTML = `
+        <div class="app-viewport">
+          ${state.toast ? `<div class="toast-pill">${esc(state.toast)}</div>` : ""}
+          ${previewBar}
+          <div class="app-frame">${renderSvgDefs()}${screenHtml}</div>
+          ${renderModals()}
+        </div>
+      `;
+
+      bindEvents();
+      const chatScroll = document.getElementById("chat-scroll-area");
+      if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+    }
+
+    // =========================================================================
+    // BACKEND FLOWS & ACTIONS
+    // =========================================================================
+    async function refreshStats() {
+      if (!state.supabase) return;
+      try {
+        const d = await callRpc("get_public_stats");
+        if (d) {
+          state.stats = d;
+          if (state.view === "landing") render();
+        }
+      } catch {}
+    }
+
+    async function loadSiteConfig() {
+      if (!state.supabase) return;
+      try {
+        const res = await callRpc("get_public_site_config");
+        if (res && res.published_config && Object.keys(res.published_config).length > 0) {
+          const merged = deepMerge(DEFAULT_SITE_CONFIG, res.published_config);
+          state.siteConfig = merged;
+          state.draftConfig = JSON.parse(JSON.stringify(merged));
+          render();
+        }
+      } catch {}
+      state.supabase
+        .channel("public-site-config-sync")
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "site_config", filter: "id=eq.main" }, (payload) => {
+          if (payload.new && payload.new.published_config) {
+            const merged = deepMerge(DEFAULT_SITE_CONFIG, payload.new.published_config);
+            state.siteConfig = merged;
+            if (!state.isPreviewMode) state.draftConfig = JSON.parse(JSON.stringify(merged));
+            render();
+          }
+        })
+        .subscribe();
+    }
+
+    async function restoreSession() {
+      if (!state.supabase || !state.sessionToken) return;
+      try {
+        const u = await callRpc("get_session_user", { p_token: state.sessionToken });
+        state.user = u;
+        state.pNickname = u.nickname;
+        state.pStatus = u.status_message || "";
+        state.pAvatarType = u.avatar_type || "preset";
+        state.pAvatarValue = u.avatar_value || "preset-3";
+        state.pAvatarBg = u.avatar_bg || "#F5C8D7";
+        const activeRes = await callRpc("get_active_room", { p_token: state.sessionToken });
+        if (activeRes && activeRes.active) {
+          await enterChatRoom(activeRes.room, activeRes.partner);
+        } else {
+          render();
+        }
+      } catch {
+        safeDel("eom_session_token");
+        state.sessionToken = "";
+        state.user = null;
+        render();
+      }
+    }
+
+    function stopWaitingListeners() {
+      if (state.waitTimerId) { clearInterval(state.waitTimerId); state.waitTimerId = null; }
+      if (state.waitPollId) { clearInterval(state.waitPollId); state.waitPollId = null; }
+      if (state.waitSub && state.supabase) { state.supabase.removeChannel(state.waitSub); state.waitSub = null; }
+    }
+
+    function stopChatListeners() {
+      if (state.roomChannel && state.supabase) { state.supabase.removeChannel(state.roomChannel); state.roomChannel = null; }
+    }
+
+    function startWaitingRoom() {
+      stopChatListeners();
+      stopWaitingListeners();
+      state.view = "waiting";
+      state.waitSeconds = 0;
+      render();
+
+      state.waitTimerId = setInterval(() => {
+        state.waitSeconds += 1;
+        const pill = document.getElementById("wait-timer-pill");
+        if (pill) {
+          const cfg = state.isPreviewMode ? state.draftConfig : state.siteConfig;
+          pill.innerHTML = `<i style="width:9px;height:9px;border-radius:50%;background:var(--online-dot)"></i>${esc(cfg.waiting.statusPrefix)} · ${fmtTimer(state.waitSeconds)}`;
+        }
+      }, 1000);
+
+      if (state.supabase && state.user) {
+        state.waitSub = state.supabase
+          .channel(`wait-${state.user.id}`)
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_rooms" }, async (payload) => {
+            const r = payload.new;
+            if (r && r.status === "active" && (r.user_a === state.user.id || r.user_b === state.user.id)) {
+              const activeRes = await callRpc("get_active_room", { p_token: state.sessionToken });
+              if (activeRes && activeRes.active) await enterChatRoom(activeRes.room, activeRes.partner);
+            }
+          })
+          .subscribe();
+
+        state.waitPollId = setInterval(async () => {
+          try {
+            const res = await callRpc("find_or_join_match", { p_token: state.sessionToken });
+            if (res && res.status === "matched") await enterChatRoom(res.room, res.partner);
+          } catch {}
+        }, 3000);
+      }
+    }
+
+    async function enterChatRoom(room, partner) {
+      stopWaitingListeners();
+      stopChatListeners();
+      state.activeRoom = room;
+      state.partner = partner;
+      state.roomEndedReason = "";
+      state.partnerTyping = false;
+      const msgs = await callRpc("get_room_messages", { p_token: state.sessionToken, p_room_id: room.id });
+      state.messages = Array.isArray(msgs) ? msgs : [];
+      state.view = "chat";
+      render();
+
+      state.roomChannel = state.supabase
+        .channel(`room-${room.id}`)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages", filter: `room_id=eq.${room.id}` }, (payload) => {
+          const m = payload.new;
+          if (!m) return;
+          if (!state.messages.some((x) => x.id === m.id)) {
+            state.messages.push(m);
+            if (m.sender_id !== state.user.id) state.partnerTyping = false;
+            render();
+          }
+        })
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "chat_rooms", filter: `id=eq.${room.id}` }, (payload) => {
+          const r = payload.new;
+          if (r && r.status !== "active") {
+            state.activeRoom = r;
+            state.roomEndedReason = r.status;
+            state.partnerTyping = false;
+            render();
+          }
+        })
+        .on("broadcast", { event: "typing" }, (payload) => {
+          if (payload.payload && payload.payload.user_id !== state.user.id) {
+            state.partnerTyping = !!payload.payload.typing;
+            if (state.typingClearTimer) clearTimeout(state.typingClearTimer);
+            if (state.partnerTyping) {
+              state.typingClearTimer = setTimeout(() => { state.partnerTyping = false; render(); }, 3500);
+            }
+            render();
+          }
+        })
+        .subscribe();
+    }
+
+    async function startMatchmaking() {
+      if (!state.supabase) { showToast("Hubungkan Supabase terlebih dahulu (ikon sparkle di footer)"); return; }
+      if (!state.user || !state.sessionToken) { state.view = "login"; render(); return; }
+      try {
+        const res = await callRpc("find_or_join_match", { p_token: state.sessionToken });
+        if (res.status === "matched") await enterChatRoom(res.room, res.partner);
+        else startWaitingRoom();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function bindEvents() {
+      document.querySelectorAll("[data-stop]").forEach((el) => el.addEventListener("click", (e) => e.stopPropagation()));
+      document.querySelectorAll("[data-action]").forEach((el) => {
+        el.addEventListener("click", async (e) => {
+          const act = el.getAttribute("data-action");
+          if (act === "go-landing") { e.preventDefault(); state.menuOpen = false; stopWaitingListeners(); state.view = "landing"; render(); }
+          else if (act === "go-login") { state.view = "login"; state.authError = ""; render(); }
+          else if (act === "go-persona") { state.menuOpen = false; state.view = "persona"; render(); }
+          else if (act === "toggle-menu") { state.menuOpen = !state.menuOpen; render(); }
+          else if (act === "scroll-how") { const target = document.getElementById("how-it-works"); if (target) target.scrollIntoView({ behavior: "smooth" }); }
+          else if (act === "start-chat") { state.menuOpen = false; await startMatchmaking(); }
+          else if (act === "auth-mode-login") { state.authMode = "login"; state.authError = ""; render(); }
+          else if (act === "auth-mode-register") { state.authMode = "register"; state.authError = ""; render(); }
+          else if (act === "open-forgot") { state.forgotModal = true; render(); }
+          else if (act === "close-forgot") { state.forgotModal = false; render(); }
+          else if (act === "close-legal") { state.legalModal = null; render(); }
+          else if (act === "pick-avatar") { const fi = document.getElementById("avatar-file-inp"); if (fi) fi.click(); }
+          else if (act === "cancel-search") { e.preventDefault(); stopWaitingListeners(); if (state.supabase && state.sessionToken) callRpc("leave_queue", { p_token: state.sessionToken }).catch(() => {}); state.view = "landing"; render(); }
+          else if (act === "cancel-to-persona") { stopWaitingListeners(); if (state.supabase && state.sessionToken) callRpc("leave_queue", { p_token: state.sessionToken }).catch(() => {}); state.view = "persona"; render(); }
+          else if (act === "toggle-chat-menu") { state.chatMenuOpen = !state.chatMenuOpen; render(); }
+          else if (act === "open-report") { state.chatMenuOpen = false; state.reportModalOpen = true; render(); }
+          else if (act === "close-report") { state.reportModalOpen = false; render(); }
+          else if (act === "toggle-emoji") { state.emojiOpen = !state.emojiOpen; state.stickerOpen = false; render(); }
+          else if (act === "toggle-sticker") { state.stickerOpen = !state.stickerOpen; state.emojiOpen = false; render(); }
+          else if (act === "logout") {
+            state.menuOpen = false;
+            if (state.supabase && state.sessionToken) callRpc("logout_user", { p_token: state.sessionToken }).catch(() => {});
+            safeDel("eom_session_token"); state.sessionToken = ""; state.user = null; stopChatListeners(); stopWaitingListeners();
+            state.view = "landing"; render(); refreshStats(); showToast("Berhasil logout");
+          }
+          else if (act === "skip-chat") {
+            if (!state.activeRoom) return;
+            try {
+              const res = await callRpc("skip_chat", { p_token: state.sessionToken, p_room_id: state.activeRoom.id });
+              if (res && res.status === "matched") await enterChatRoom(res.room, res.partner);
+              else { state.activeRoom = null; state.partner = null; startWaitingRoom(); }
+            } catch (err) { showToast(err.message); }
+          }
+          else if (act === "end-chat") {
+            if (state.activeRoom && state.supabase) callRpc("end_chat", { p_token: state.sessionToken, p_room_id: state.activeRoom.id }).catch(() => {});
+            stopChatListeners(); state.activeRoom = null; state.partner = null; state.messages = []; state.roomEndedReason = "";
+            state.view = "landing"; render(); refreshStats();
+          }
+          else if (act === "block-user") {
+            state.chatMenuOpen = false;
+            try {
+              await callRpc("block_user", { p_token: state.sessionToken, p_room_id: state.activeRoom.id });
+              stopChatListeners(); state.activeRoom = null; state.partner = null; state.messages = []; state.view = "landing"; render();
+              showToast("Pengguna diblokir & obrolan diakhiri.");
+            } catch (err) { showToast(err.message); }
+          }
+          else if (act === "open-dev") {
+            if (state.devToken && state.supabase) { state.devDashboardOpen = true; render(); }
+            else { state.devPinError = ""; state.devPinInput = ""; state.devPinModal = true; render(); }
+          }
+          else if (act === "close-dev-pin") { state.devPinModal = false; render(); }
+          else if (act === "close-dev-dash") { state.devDashboardOpen = false; render(); }
+          else if (act === "live-preview") { state.isPreviewMode = true; state.devDashboardOpen = false; render(); }
+          else if (act === "exit-preview") { state.isPreviewMode = false; state.devDashboardOpen = true; render(); }
+          else if (act === "reset-logo") { state.draftConfig.identity.customLogoUrl = ""; render(); }
+          else if (act === "reset-mascot") { state.draftConfig.identity.customMascotUrl = ""; render(); }
+          else if (act === "save-draft") {
+            if (!state.supabase || !state.devToken) { showToast("Hubungkan Supabase & verifikasi PIN Developer dulu"); return; }
+            state.devBusy = true; render();
+            try { await callRpc("save_site_draft", { p_dev_token: state.devToken, p_config: state.draftConfig }); showToast("Draft tersimpan di database!"); }
+            catch (err) { showToast(err.message); }
+            finally { state.devBusy = false; render(); }
+          }
+          else if (act === "publish-changes") {
+            if (!state.supabase || !state.devToken) { showToast("Hubungkan Supabase & verifikasi PIN Developer dulu"); return; }
+            state.devBusy = true; render();
+            try {
+              const res = await callRpc("publish_site_config", { p_dev_token: state.devToken, p_config: state.draftConfig });
+              state.siteConfig = JSON.parse(JSON.stringify(state.draftConfig));
+              state.isPreviewMode = false;
+              showToast(`Published v${res.version}! Berlaku untuk semua pengguna.`);
+            } catch (err) { showToast(err.message); }
+            finally { state.devBusy = false; render(); }
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-legal]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          const k = el.getAttribute("data-legal");
+          const cfg = state.isPreviewMode ? state.draftConfig : state.siteConfig;
+          state.legalModal = { title: cfg.legal[k + "Title"], body: cfg.legal[k + "Body"] };
+          render();
+        });
+      });
+
+      const authForm = document.getElementById("auth-form");
+      if (authForm) {
+        const ui = document.getElementById("usn-inp");
+        const pi = document.getElementById("pin-inp");
+        ui.addEventListener("input", () => { state.usnInput = ui.value; });
+        pi.addEventListener("input", () => { state.pinInput = pi.value; });
+        authForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          state.authError = "";
+          if (!state.supabase) { state.authError = "Supabase belum terhubung. Klik ikon sparkle di pojok kanan bawah footer."; render(); return; }
+          state.authLoading = true; render();
+          try {
+            const fn = state.authMode === "login" ? "login_user" : "register_user";
+            const res = await callRpc(fn, { p_usn: state.usnInput.trim(), p_pin: state.pinInput });
+            safeSet("eom_session_token", res.session_token);
+            state.sessionToken = res.session_token;
+            state.user = res.user;
+            state.pNickname = res.user.nickname;
+            state.pStatus = res.user.status_message || "";
+            state.pAvatarType = res.user.avatar_type || "preset";
+            state.pAvatarValue = res.user.avatar_value || "preset-3";
+            state.pAvatarBg = res.user.avatar_bg || "#F5C8D7";
+            state.pinInput = "";
+            refreshStats();
+            state.view = "persona";
+            showToast(state.authMode === "login" ? "Login berhasil!" : "Akun berhasil dibuat!");
+          } catch (err) { state.authError = err.message; }
+          finally { state.authLoading = false; render(); }
+        });
+      }
+
+      const personaForm = document.getElementById("persona-form");
+      if (personaForm) {
+        const ni = document.getElementById("p-nick-inp");
+        const si = document.getElementById("p-stat-inp");
+        ni.addEventListener("input", () => {
+          state.pNickname = ni.value;
+          const prev = document.getElementById("persona-preview-nick");
+          if (prev) prev.textContent = ni.value || "strawberry_milk";
+        });
+        si.addEventListener("input", () => {
+          state.pStatus = si.value;
+          const prev = document.getElementById("persona-preview-status");
+          if (prev) { prev.textContent = si.value; prev.style.display = si.value ? "inline-block" : "none"; }
+        });
+        document.querySelectorAll("[data-preset]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.pAvatarType = "preset";
+            state.pAvatarValue = btn.getAttribute("data-preset");
+            state.pAvatarBg = btn.getAttribute("data-bg");
+            render();
+          });
+        });
+        const fi = document.getElementById("avatar-file-inp");
+        if (fi) {
+          fi.addEventListener("change", async () => {
+            const file = fi.files && fi.files[0];
+            if (!file || !state.supabase || !state.user) return;
+            if (file.size > 2 * 1024 * 1024) { showToast("Ukuran file maksimal 2MB"); return; }
+            state.personaSaving = true; render();
+            try {
+              const ext = (file.name.split(".").pop() || "png").toLowerCase();
+              const path = `${state.user.id}/${Date.now()}.${ext}`;
+              const { error: upErr } = await state.supabase.storage.from("avatars").upload(path, file, { upsert: true });
+              if (upErr) throw upErr;
+              const { data: pubData } = state.supabase.storage.from("avatars").getPublicUrl(path);
+              state.pAvatarType = "upload";
+              state.pAvatarValue = pubData.publicUrl;
+              showToast("Avatar berhasil diunggah!");
+            } catch (err) { showToast("Gagal unggah avatar: " + err.message); }
+            finally { state.personaSaving = false; render(); }
+          });
+        }
+        personaForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!state.supabase || !state.sessionToken) return;
+          state.personaSaving = true; render();
+          try {
+            const updated = await callRpc("update_persona", {
+              p_token: state.sessionToken,
+              p_nickname: state.pNickname.trim() || state.user.usn,
+              p_status_message: state.pStatus.trim(),
+              p_avatar_type: state.pAvatarType,
+              p_avatar_value: state.pAvatarValue,
+              p_avatar_bg: state.pAvatarBg
+            });
+            state.user = updated;
+            showToast("Persona tersimpan!");
+            const activeRes = await callRpc("get_active_room", { p_token: state.sessionToken });
+            if (activeRes && activeRes.active) await enterChatRoom(activeRes.room, activeRes.partner);
+            else await startMatchmaking();
+          } catch (err) { showToast(err.message); }
+          finally { state.personaSaving = false; render(); }
+        });
+      }
+
+      const chatForm = document.getElementById("chat-form");
+      if (chatForm) {
+        const mi = document.getElementById("chat-msg-inp");
+        mi.addEventListener("input", () => {
+          state.msgInput = mi.value;
+          const now = Date.now();
+          if (state.roomChannel && state.user && !state.roomEndedReason && now - state.lastTypingSent > 1200) {
+            state.lastTypingSent = now;
+            state.roomChannel.send({ type: "broadcast", event: "typing", payload: { user_id: state.user.id, typing: mi.value.length > 0 } });
+          }
+        });
+        document.querySelectorAll("[data-quick]").forEach((qb) => {
+          qb.addEventListener("click", async () => {
+            const txt = qb.getAttribute("data-quick");
+            const qt = qb.getAttribute("data-qtype");
+            if (qt === "emoji") {
+              state.msgInput += txt;
+              render();
+            } else {
+              state.stickerOpen = false;
+              try {
+                const sent = await callRpc("send_chat_message", { p_token: state.sessionToken, p_room_id: state.activeRoom.id, p_content: txt, p_msg_type: "sticker" });
+                if (!state.messages.some((x) => x.id === sent.id)) state.messages.push(sent);
+                render();
+              } catch (err) { showToast(err.message); }
+            }
+          });
+        });
+        chatForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const text = state.msgInput.trim();
+          if (!text || !state.activeRoom || state.roomEndedReason) return;
+          state.msgInput = ""; state.emojiOpen = false; state.stickerOpen = false;
+          if (state.roomChannel) state.roomChannel.send({ type: "broadcast", event: "typing", payload: { user_id: state.user.id, typing: false } });
+          render();
+          try {
+            const sent = await callRpc("send_chat_message", { p_token: state.sessionToken, p_room_id: state.activeRoom.id, p_content: text, p_msg_type: "text" });
+            if (!state.messages.some((x) => x.id === sent.id)) state.messages.push(sent);
+            render();
+          } catch (err) { showToast(err.message); }
+        });
+      }
+
+      const reportForm = document.getElementById("report-form");
+      if (reportForm) {
+        reportForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const reason = document.getElementById("report-reason").value;
+          const details = document.getElementById("report-details").value;
+          try {
+            await callRpc("report_user", { p_token: state.sessionToken, p_room_id: state.activeRoom.id, p_reason: reason, p_details: details });
+            state.reportModalOpen = false; state.reportDetails = ""; render(); showToast("Laporan terkirim ke moderator.");
+          } catch (err) { showToast(err.message); }
+        });
+      }
+
+      const devPinForm = document.getElementById("dev-pin-form");
+      if (devPinForm) {
+        const dp = document.getElementById("dev-pin-inp");
+        dp.addEventListener("input", () => { state.devPinInput = dp.value; });
+        devPinForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          state.devPinError = "";
+          if (!state.supabase) {
+            if (state.devPinInput === "2323") { state.devPinModal = false; state.devTab = "setup"; state.devDashboardOpen = true; render(); return; }
+            state.devPinError = "Supabase belum terhubung. Gunakan PIN 2323 untuk membuka Setup Supabase."; render(); return;
+          }
+          state.devBusy = true; render();
+          try {
+            const res = await callRpc("verify_developer_pin", { p_pin: state.devPinInput });
+            safeSet("eom_dev_token", res.dev_token);
+            state.devToken = res.dev_token;
+            if (res.draft_config && Object.keys(res.draft_config).length > 0) state.draftConfig = deepMerge(DEFAULT_SITE_CONFIG, res.draft_config);
+            else if (res.published_config && Object.keys(res.published_config).length > 0) state.draftConfig = deepMerge(DEFAULT_SITE_CONFIG, res.published_config);
+            state.devPinModal = false; state.devDashboardOpen = true; showToast("Developer Mode aktif");
+          } catch (err) { state.devPinError = err.message; }
+          finally { state.devBusy = false; render(); }
+        });
+      }
+
+      document.querySelectorAll("[data-devtab]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          state.devTab = btn.getAttribute("data-devtab");
+          if (state.devTab === "reports" && state.supabase && state.devToken) {
+            try { state.devReports = await callRpc("dev_get_reports", { p_dev_token: state.devToken }) || []; } catch {}
+          }
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-devw]").forEach((btn) => {
+        btn.addEventListener("click", () => { state.devWordingSub = btn.getAttribute("data-devw"); render(); });
+      });
+
+      document.querySelectorAll("[data-dsec]").forEach((inp) => {
+        const handler = () => {
+          const sec = inp.getAttribute("data-dsec");
+          const key = inp.getAttribute("data-dkey");
+          const isNum = inp.getAttribute("data-dnum") === "1";
+          state.draftConfig[sec][key] = isNum ? Number(inp.value) : inp.value;
+          if (state.isPreviewMode) applyThemeVariables();
+        };
+        inp.addEventListener("input", handler);
+        inp.addEventListener("change", handler);
+      });
+
+      document.querySelectorAll("[data-devupload]").forEach((inp) => {
+        inp.addEventListener("change", async () => {
+          const file = inp.files && inp.files[0];
+          const field = inp.getAttribute("data-devupload");
+          if (!file || !state.supabase) return;
+          state.devBusy = true; render();
+          try {
+            const ext = (file.name.split(".").pop() || "png").toLowerCase();
+            const path = `${field}-${Date.now()}.${ext}`;
+            const { error: upErr } = await state.supabase.storage.from("site-assets").upload(path, file, { upsert: true });
+            if (upErr) throw upErr;
+            const { data: pubData } = state.supabase.storage.from("site-assets").getPublicUrl(path);
+            state.draftConfig.identity[field] = pubData.publicUrl;
+            showToast("Gambar berhasil diunggah!");
+          } catch (err) { showToast("Gagal unggah gambar: " + err.message); }
+          finally { state.devBusy = false; render(); }
+        });
+      });
+
+      document.querySelectorAll("[data-banuid]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const uid = btn.getAttribute("data-banuid");
+          const banned = btn.getAttribute("data-banned") === "1";
+          try {
+            await callRpc("dev_toggle_ban_user", { p_dev_token: state.devToken, p_user_id: uid, p_ban: !banned });
+            state.devReports = await callRpc("dev_get_reports", { p_dev_token: state.devToken }) || [];
+            showToast(!banned ? "User diblokir" : "Blokir dibuka");
+            render();
+          } catch (err) { showToast(err.message); }
+        });
+      });
+
+      const sbForm = document.getElementById("sb-setup-form");
+      if (sbForm) {
+        sbForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const u = document.getElementById("sb-url-inp").value.trim();
+          const k = document.getElementById("sb-key-inp").value.trim();
+          safeSet("eom_sb_url", u); safeSet("eom_sb_key", k);
+          state.sbUrl = u; state.sbKey = k;
+          initSupabase(); loadSiteConfig(); refreshStats();
+          showToast("Koneksi Supabase disimpan!");
+        });
+      }
+
+      const pinChangeForm = document.getElementById("dev-pin-change-form");
+      if (pinChangeForm) {
+        pinChangeForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const c = document.getElementById("dev-curr-pin").value;
+          const n = document.getElementById("dev-next-pin").value;
+          try {
+            await callRpc("change_developer_pin", { p_dev_token: state.devToken, p_current_pin: c, p_new_pin: n });
+            showToast("PIN Developer diperbarui!");
+            render();
+          } catch (err) { showToast(err.message); }
+        });
+      }
+    }
+
+    // Heartbeat & Disconnect Handling
+    setInterval(() => {
+      if (state.supabase && state.sessionToken && state.user) {
+        callRpc("heartbeat", { p_token: state.sessionToken }).catch(() => {});
+      }
+    }, 15000);
+
+    setInterval(refreshStats, 12000);
+
+    window.addEventListener("beforeunload", () => {
+      if (state.sbUrl && state.sbKey && state.sessionToken) {
+        try {
+          fetch(`${state.sbUrl.replace(/\/$/, "")}/rest/v1/rpc/handle_disconnect`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "apikey": state.sbKey, "Authorization": `Bearer ${state.sbKey}` },
+            body: JSON.stringify({ p_token: state.sessionToken }),
+            keepalive: true
+          });
+        } catch {}
+      }
+    });
+
+    // Boot
+    initSupabase();
+    render();
+    loadSiteConfig();
+    refreshStats();
+    restoreSession();
+  </script>
+</body>
+</html>
