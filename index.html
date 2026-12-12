@@ -364,8 +364,8 @@
     // =========================================================================
     // KONFIGURASI SUPABASE (Isi dengan Project URL & Anon Key Anda untuk Production)
     // =========================================================================
-    const HARDCODED_SUPABASE_URL = "https://qdocgrrtuquhkbybzfay.supabase.co";
-    const HARDCODED_SUPABASE_ANON_KEY = "sb_publishable_aCjKkvSpYuXCjqDPaGlLRg_aS_uD-F3";
+    const HARDCODED_SUPABASE_URL = "https://btvviwkwsukslaghqcae.supabase.co";
+    const HARDCODED_SUPABASE_ANON_KEY = "sb_publishable_jTGBbphbL0-2QMhnV4TWhA_onik8GTF";
 
     const DEFAULT_SITE_CONFIG = {
       identity: {
@@ -1378,7 +1378,7 @@
         }
       } catch (err) {
         const msg = String(err?.message || "").toLowerCase();
-        if (msg.includes("sesi") || msg.includes("tidak valid") || msg.includes("diblokir") || msg.includes("kadaluarsa")) {
+        if (msg.includes("unauthorized") || msg.includes("invalid") || msg.includes("expired") || msg.includes("suspended") || msg.includes("sesi") || msg.includes("tidak valid") || msg.includes("diblokir") || msg.includes("kadaluarsa")) {
           safeDel("eom_session_token");
           state.sessionToken = "";
           state.user = null;
