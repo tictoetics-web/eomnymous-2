@@ -1279,6 +1279,42 @@
         .subscribe();
     }
 
+    async function maybeAutoCompressUserAvatar(u) {
+      if (!u || !state.supabase || !state.sessionToken) return;
+      if (u.avatar_type !== "upload" || !u.avatar_value) return;
+      if (u.avatar_value.includes("_c192.")) return;
+      if (state.sbUrl && !u.avatar_value.startsWith(state.sbUrl)) return;
+      try {
+        const resp = await fetch(u.avatar_value, { mode: "cors" });
+        if (!resp.ok) return;
+        const rawBlob = await resp.blob();
+        if (rawBlob.size <= 45 * 1024) return;
+        const fileObj = new File([rawBlob], "avatar.png", { type: rawBlob.type || "image/png" });
+        const comp = await compressImageFile(fileObj, 192, 0.78);
+        const newPath = `${u.id}/${Date.now()}_c192.${comp.ext}`;
+        const { error: upErr } = await state.supabase.storage.from("avatars").upload(newPath, comp.blob, { upsert: true, contentType: comp.contentType, cacheControl: "31536000" });
+        if (upErr) return;
+        const { data: pubData } = state.supabase.storage.from("avatars").getPublicUrl(newPath);
+        const newUrl = pubData.publicUrl;
+        const updated = await callRpc("update_persona", {
+          p_token: state.sessionToken,
+          p_nickname: u.nickname,
+          p_status_message: u.status_message || "",
+          p_avatar_type: "upload",
+          p_avatar_value: newUrl,
+          p_avatar_bg: u.avatar_bg || "#F5C8D7",
+        });
+        state.user = updated;
+        state.pAvatarValue = newUrl;
+        const marker = "/storage/v1/object/public/avatars/";
+        const idx = u.avatar_value.indexOf(marker);
+        if (idx !== -1) {
+          const oldPath = decodeURIComponent(u.avatar_value.slice(idx + marker.length).split("?")[0]);
+          if (oldPath && oldPath !== newPath) state.supabase.storage.from("avatars").remove([oldPath]).catch(() => {});
+        }
+      } catch {}
+    }
+
     async function restoreSession() {
       if (!state.supabase || !state.sessionToken) return;
       try {
@@ -1289,6 +1325,7 @@
         state.pAvatarType = u.avatar_type || "preset";
         state.pAvatarValue = u.avatar_value || "preset-3";
         state.pAvatarBg = u.avatar_bg || "#F5C8D7";
+        maybeAutoCompressUserAvatar(u);
         const activeRes = await callRpc("get_active_room", { p_token: state.sessionToken });
         if (activeRes && activeRes.active) {
           await enterChatRoom(activeRes.room, activeRes.partner);
@@ -1525,6 +1562,7 @@
             state.pAvatarValue = res.user.avatar_value || "preset-3";
             state.pAvatarBg = res.user.avatar_bg || "#F5C8D7";
             state.pinInput = "";
+            maybeAutoCompressUserAvatar(res.user);
             refreshStats();
             let resumed = false;
             if (state.authMode === "login") {
@@ -1574,7 +1612,7 @@
             state.personaSaving = true; render();
             try {
               const comp = await compressImageFile(file, 192, 0.78);
-              const path = `${state.user.id}/${Date.now()}.${comp.ext}`;
+              const path = `${state.user.id}/${Date.now()}_c192.${comp.ext}`;
               const { error: upErr } = await state.supabase.storage.from("avatars").upload(path, comp.blob, { upsert: true, contentType: comp.contentType, cacheControl: "31536000" });
               if (upErr) throw upErr;
               const { data: pubData } = state.supabase.storage.from("avatars").getPublicUrl(path);
