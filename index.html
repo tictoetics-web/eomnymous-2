@@ -939,7 +939,7 @@
       const msgs = state.messages.map((m) => {
         const isMe = state.user && m.sender_id === state.user.id;
         return `
-          <div class="${isMe ? "m me" : "m"}">
+          <div class="${isMe ? "m me" : "m"}" data-msgid="${esc(m.id || "")}">
             <div class="av" style="background:${esc(isMe ? (state.user?.avatar_bg || "#F5C8D7") : (state.partner?.avatar_bg || "#fff"))}">${renderAvatar(isMe ? state.user?.avatar_type : state.partner?.avatar_type, isMe ? state.user?.avatar_value : state.partner?.avatar_value, cfg, 30)}</div>
             <div>
               ${!isMe ? `<div class="nm">${esc(state.partner?.nickname || "stranger")}</div>` : ""}
@@ -952,7 +952,7 @@
         `;
       }).join("");
       const typingHtml = state.partnerTyping && !state.roomEndedReason ? `
-        <div class="m" style="align-items:center">
+        <div class="m" data-typing-row="1" style="align-items:center">
           <div class="av" style="background:${esc(state.partner?.avatar_bg || "#fff")}">${renderAvatar(state.partner?.avatar_type, state.partner?.avatar_value, cfg, 30)}</div>
           <div class="bub gr" style="display:flex;gap:4px;padding:13px 14px"><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main);opacity:.35"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main);opacity:.6"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main)"></i></div>
           <span class="g" style="font-size:16px;font-weight:700;color:var(--text-muted)">${esc(cfg.chat.typingLabel)}</span>
@@ -965,7 +965,43 @@
       const area = document.getElementById("chat-scroll-area");
       if (!area || state.view !== "chat") { render(); return; }
       const cfg = state.isPreviewMode ? state.draftConfig : state.siteConfig;
-      area.innerHTML = buildChatMessagesHtml(cfg);
+      const existingCount = area.querySelectorAll("[data-msgid]").length;
+      if (existingCount > state.messages.length) {
+        area.innerHTML = buildChatMessagesHtml(cfg);
+        area.scrollTop = area.scrollHeight;
+        return;
+      }
+      const oldTyping = area.querySelector("[data-typing-row]");
+      if (oldTyping) oldTyping.remove();
+      for (let i = existingCount; i < state.messages.length; i++) {
+        const m = state.messages[i];
+        const isMe = state.user && m.sender_id === state.user.id;
+        const wrap = document.createElement("div");
+        wrap.innerHTML = `
+          <div class="${isMe ? "m me" : "m"}" data-msgid="${esc(m.id || i)}">
+            <div class="av" style="background:${esc(isMe ? (state.user?.avatar_bg || "#F5C8D7") : (state.partner?.avatar_bg || "#fff"))}">${renderAvatar(isMe ? state.user?.avatar_type : state.partner?.avatar_type, isMe ? state.user?.avatar_value : state.partner?.avatar_value, cfg, 30)}</div>
+            <div>
+              ${!isMe ? `<div class="nm">${esc(state.partner?.nickname || "stranger")}</div>` : ""}
+              <div class="row">
+                <div class="${isMe ? "bub pk" : "bub gr"}">${esc(m.content)}</div>
+                <span class="t">${fmtTime(m.created_at)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+        if (wrap.firstElementChild) area.appendChild(wrap.firstElementChild);
+      }
+      if (state.partnerTyping && !state.roomEndedReason) {
+        const tw = document.createElement("div");
+        tw.innerHTML = `
+          <div class="m" data-typing-row="1" style="align-items:center">
+            <div class="av" style="background:${esc(state.partner?.avatar_bg || "#fff")}">${renderAvatar(state.partner?.avatar_type, state.partner?.avatar_value, cfg, 30)}</div>
+            <div class="bub gr" style="display:flex;gap:4px;padding:13px 14px"><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main);opacity:.35"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main);opacity:.6"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main)"></i></div>
+            <span class="g" style="font-size:16px;font-weight:700;color:var(--text-muted)">${esc(cfg.chat.typingLabel)}</span>
+          </div>
+        `;
+        if (tw.firstElementChild) area.appendChild(tw.firstElementChild);
+      }
       area.scrollTop = area.scrollHeight;
     }
 
@@ -1266,17 +1302,7 @@
           render();
         }
       } catch {}
-      state.supabase
-        .channel("public-site-config-sync")
-        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "site_config", filter: "id=eq.main" }, (payload) => {
-          if (payload.new && payload.new.published_config) {
-            const merged = deepMerge(DEFAULT_SITE_CONFIG, payload.new.published_config);
-            state.siteConfig = merged;
-            if (!state.isPreviewMode) state.draftConfig = JSON.parse(JSON.stringify(merged));
-            render();
-          }
-        })
-        .subscribe();
+
     }
 
     async function maybeAutoCompressUserAvatar(u) {
@@ -1652,7 +1678,7 @@
         mi.addEventListener("input", () => {
           state.msgInput = mi.value;
           const now = Date.now();
-          if (state.roomChannel && state.user && !state.roomEndedReason && now - state.lastTypingSent > 2500) {
+          if (state.roomChannel && state.user && !state.roomEndedReason && now - state.lastTypingSent > 5000) {
             state.lastTypingSent = now;
             state.roomChannel.send({ type: "broadcast", event: "typing", payload: { user_id: state.user.id, typing: mi.value.length > 0 } });
           }
@@ -1833,11 +1859,11 @@
       if (document.visibilityState === "visible" && state.supabase && state.sessionToken && state.user) {
         callRpc("heartbeat", { p_token: state.sessionToken }).catch(() => {});
       }
-    }, 35000);
+    }, 50000);
 
     setInterval(() => {
       if (document.visibilityState === "visible" && state.view === "landing") refreshStats();
-    }, 45000);
+    }, 90000);
 
     window.addEventListener("beforeunload", () => {
       if (state.sbUrl && state.sbKey && state.sessionToken && state.view === "waiting") {
