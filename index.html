@@ -532,8 +532,8 @@
       sbUrl: HARDCODED_SUPABASE_URL || safeGet("eom_sb_url", ""),
       sbKey: HARDCODED_SUPABASE_ANON_KEY || safeGet("eom_sb_key", ""),
       supabase: null,
-      siteConfig: JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG)),
-      draftConfig: JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG)),
+      siteConfig: (() => { try { const c = safeGet("eom_site_config_cache", ""); return c ? deepMerge(DEFAULT_SITE_CONFIG, JSON.parse(c)) : JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG)); } catch { return JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG)); } })(),
+      draftConfig: (() => { try { const c = safeGet("eom_site_config_cache", ""); return c ? deepMerge(DEFAULT_SITE_CONFIG, JSON.parse(c)) : JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG)); } catch { return JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG)); } })(),
       isPreviewMode: false,
       view: "landing", // landing | login | persona | waiting | chat
       sessionToken: safeGet("eom_session_token", ""),
@@ -599,6 +599,44 @@
       } else {
         state.supabase = null;
       }
+    }
+
+    async function compressImageFile(file, maxDim = 192, quality = 0.78) {
+      if (!file || (file.type === "image/gif" && file.size <= 300 * 1024)) {
+        return { blob: file, ext: (file.name.split(".").pop() || "png").toLowerCase(), contentType: file.type || "image/png" };
+      }
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let w = img.naturalWidth || maxDim;
+          let h = img.naturalHeight || maxDim;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, w);
+          canvas.height = Math.max(1, h);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob((blob) => {
+            if (blob && blob.size > 0) {
+              resolve({ blob, ext: "webp", contentType: "image/webp" });
+            } else {
+              canvas.toBlob((jpg) => {
+                resolve({ blob: jpg || file, ext: "jpg", contentType: "image/jpeg" });
+              }, "image/jpeg", quality);
+            }
+          }, "image/webp", quality);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve({ blob: file, ext: (file.name.split(".").pop() || "png").toLowerCase(), contentType: file.type || "image/png" });
+        };
+        img.src = url;
+      });
     }
 
     async function callRpc(fn, params = {}) {
@@ -1221,6 +1259,7 @@
       try {
         const res = await callRpc("get_public_site_config");
         if (res && res.published_config && Object.keys(res.published_config).length > 0) {
+          safeSet("eom_site_config_cache", JSON.stringify(res.published_config));
           const merged = deepMerge(DEFAULT_SITE_CONFIG, res.published_config);
           state.siteConfig = merged;
           state.draftConfig = JSON.parse(JSON.stringify(merged));
@@ -1310,7 +1349,7 @@
             const res = await callRpc("find_or_join_match", { p_token: state.sessionToken });
             if (res && res.status === "matched") await enterChatRoom(res.room, res.partner);
           } catch {}
-        }, 3000);
+        }, 6000);
       }
     }
 
@@ -1531,12 +1570,12 @@
           fi.addEventListener("change", async () => {
             const file = fi.files && fi.files[0];
             if (!file || !state.supabase || !state.user) return;
-            if (file.size > 2 * 1024 * 1024) { showToast("Ukuran file maksimal 2MB"); return; }
+            if (file.size > 5 * 1024 * 1024) { showToast("Ukuran file maksimal 5MB"); return; }
             state.personaSaving = true; render();
             try {
-              const ext = (file.name.split(".").pop() || "png").toLowerCase();
-              const path = `${state.user.id}/${Date.now()}.${ext}`;
-              const { error: upErr } = await state.supabase.storage.from("avatars").upload(path, file, { upsert: true });
+              const comp = await compressImageFile(file, 192, 0.78);
+              const path = `${state.user.id}/${Date.now()}.${comp.ext}`;
+              const { error: upErr } = await state.supabase.storage.from("avatars").upload(path, comp.blob, { upsert: true, contentType: comp.contentType, cacheControl: "31536000" });
               if (upErr) throw upErr;
               const { data: pubData } = state.supabase.storage.from("avatars").getPublicUrl(path);
               state.pAvatarType = "upload";
@@ -1575,7 +1614,7 @@
         mi.addEventListener("input", () => {
           state.msgInput = mi.value;
           const now = Date.now();
-          if (state.roomChannel && state.user && !state.roomEndedReason && now - state.lastTypingSent > 1200) {
+          if (state.roomChannel && state.user && !state.roomEndedReason && now - state.lastTypingSent > 2500) {
             state.lastTypingSent = now;
             state.roomChannel.send({ type: "broadcast", event: "typing", payload: { user_id: state.user.id, typing: mi.value.length > 0 } });
           }
@@ -1684,9 +1723,9 @@
           if (!file || !state.supabase) return;
           state.devBusy = true; render();
           try {
-            const ext = (file.name.split(".").pop() || "png").toLowerCase();
-            const path = `${field}-${Date.now()}.${ext}`;
-            const { error: upErr } = await state.supabase.storage.from("site-assets").upload(path, file, { upsert: true });
+            const comp = await compressImageFile(file, 360, 0.85);
+            const path = `${field}-${Date.now()}.${comp.ext}`;
+            const { error: upErr } = await state.supabase.storage.from("site-assets").upload(path, comp.blob, { upsert: true, contentType: comp.contentType, cacheControl: "31536000" });
             if (upErr) throw upErr;
             const { data: pubData } = state.supabase.storage.from("site-assets").getPublicUrl(path);
             state.draftConfig.identity[field] = pubData.publicUrl;
@@ -1753,12 +1792,14 @@
 
     // Heartbeat & Disconnect Handling
     setInterval(() => {
-      if (state.supabase && state.sessionToken && state.user) {
+      if (document.visibilityState === "visible" && state.supabase && state.sessionToken && state.user) {
         callRpc("heartbeat", { p_token: state.sessionToken }).catch(() => {});
       }
-    }, 15000);
+    }, 35000);
 
-    setInterval(refreshStats, 12000);
+    setInterval(() => {
+      if (document.visibilityState === "visible" && state.view === "landing") refreshStats();
+    }, 45000);
 
     window.addEventListener("beforeunload", () => {
       if (state.sbUrl && state.sbKey && state.sessionToken && state.view === "waiting") {
