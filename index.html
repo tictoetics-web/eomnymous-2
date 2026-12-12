@@ -1607,13 +1607,15 @@
           e.preventDefault();
           const text = state.msgInput.trim();
           if (!text || !state.activeRoom || state.roomEndedReason) return;
+          const hadPicker = state.emojiOpen || state.stickerOpen;
           state.msgInput = ""; state.emojiOpen = false; state.stickerOpen = false;
+          mi.value = "";
           if (state.roomChannel) state.roomChannel.send({ type: "broadcast", event: "typing", payload: { user_id: state.user.id, typing: false } });
-          render();
+          if (hadPicker) render();
           try {
             const sent = await callRpc("send_chat_message", { p_token: state.sessionToken, p_room_id: state.activeRoom.id, p_content: text, p_msg_type: "text" });
             if (!state.messages.some((x) => x.id === sent.id)) state.messages.push(sent);
-            render();
+            updateChatMessagesDom();
           } catch (err) { showToast(err.message); }
         });
       }
