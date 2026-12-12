@@ -639,6 +639,24 @@
       });
     }
 
+    function normalizeBadText(s) {
+      const map = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "6": "g", "7": "t", "8": "b", "9": "g", "@": "a", "$": "s" };
+      return String(s || "").toLowerCase().replace(/[013456789@$]/g, (c) => map[c] || c).replace(/[^a-z]/g, "").replace(/(.)\1+/g, "$1");
+    }
+
+    function hasBlockedWords(text) {
+      const roots = ["nyepong", "sepong", "nyepnk", "nyepng", "nyepok", "ngewe", "ngeue", "ngwek", "ngentot", "ngentod", "ngntot", "ngntod", "ngentd", "ngntd", "entot", "entod", "anjing", "anjeng", "anjink", "anying", "anyink", "anjng", "anjg", "kontol", "qontol", "kontl", "kntol", "kntl"];
+      const shortWords = new Set(["ajg", "kntl", "ngw", "ngtd", "ngntd", "nypg", "ewe", "ewek"]);
+      const collapsed = normalizeBadText(text);
+      if (roots.some((r) => collapsed.includes(r))) return true;
+      const parts = String(text || "").trim().split(/\s+/);
+      for (const p of parts) {
+        const nw = normalizeBadText(p);
+        if (shortWords.has(nw) || roots.includes(nw)) return true;
+      }
+      return false;
+    }
+
     async function callRpc(fn, params = {}) {
       if (!state.supabase) {
         throw new Error("Supabase belum terhubung. Klik ikon sparkle di pojok kanan bawah footer -> Setup Supabase.");
@@ -1704,6 +1722,7 @@
           e.preventDefault();
           const text = state.msgInput.trim();
           if (!text || !state.activeRoom || state.roomEndedReason) return;
+          if (hasBlockedWords(text)) { showToast("Pesan mengandung kata yang dilarang."); return; }
           const hadPicker = state.emojiOpen || state.stickerOpen;
           state.msgInput = ""; state.emojiOpen = false; state.stickerOpen = false;
           mi.value = "";
