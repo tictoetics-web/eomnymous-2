@@ -901,8 +901,8 @@
       `;
     }
 
-    function renderChat(cfg) {
-      const msgHtml = state.messages.map((m) => {
+    function buildChatMessagesHtml(cfg) {
+      const msgs = state.messages.map((m) => {
         const isMe = state.user && m.sender_id === state.user.id;
         return `
           <div class="${isMe ? "m me" : "m"}">
@@ -917,13 +917,33 @@
           </div>
         `;
       }).join("");
+      const typingHtml = state.partnerTyping && !state.roomEndedReason ? `
+        <div class="m" style="align-items:center">
+          <div class="av" style="background:${esc(state.partner?.avatar_bg || "#fff")}">${renderAvatar(state.partner?.avatar_type, state.partner?.avatar_value, cfg, 30)}</div>
+          <div class="bub gr" style="display:flex;gap:4px;padding:13px 14px"><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main);opacity:.35"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main);opacity:.6"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main)"></i></div>
+          <span class="g" style="font-size:16px;font-weight:700;color:var(--text-muted)">${esc(cfg.chat.typingLabel)}</span>
+        </div>
+      ` : "";
+      return msgs + typingHtml;
+    }
+
+    function updateChatMessagesDom() {
+      const area = document.getElementById("chat-scroll-area");
+      if (!area || state.view !== "chat") { render(); return; }
+      const cfg = state.isPreviewMode ? state.draftConfig : state.siteConfig;
+      area.innerHTML = buildChatMessagesHtml(cfg);
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function renderChat(cfg) {
+      const msgHtml = buildChatMessagesHtml(cfg);
 
       const bannerText = state.roomEndedReason
         ? (state.roomEndedReason === "skipped" ? "stranger skipped this chat" : state.roomEndedReason === "disconnected" ? "stranger disconnected" : "conversation ended")
         : cfg.chat.systemBanner;
 
       return `
-        <div style="display:flex;flex-direction:column;height:100vh;max-height:100vh;position:relative">
+        <div style="display:flex;flex-direction:column;height:100vh;height:100dvh;max-height:100dvh;position:relative">
           <header class="hd" style="gap:8px;padding:0 10px">
             <button class="ic" data-action="end-chat" aria-label="back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
             <div class="av" style="width:42px;height:42px;border:2px solid #fff;background:${esc(state.partner?.avatar_bg || "#fff")}">${renderAvatar(state.partner?.avatar_type, state.partner?.avatar_value, cfg, 34)}</div>
@@ -942,25 +962,17 @@
             </div>
           ` : ""}
 
+          <div style="position:relative;z-index:4;flex:none;display:flex;justify-content:center;align-items:center;gap:8px;padding:8px 12px 2px">
+            <button class="pill by" data-action="skip-chat" style="flex:none;height:30px;padding:0 14px;font-size:12px">${esc(cfg.chat.skipBtn)}</button>
+            <button class="pill pk" data-action="end-chat" style="flex:none;height:30px;padding:0 14px;font-size:12px">${esc(cfg.chat.endBtn)}</button>
+          </div>
+
           ${renderMascot(cfg, 58, "cut", "position:absolute;right:62px;top:44px;z-index:3;transform:rotate(-6deg);pointer-events:none")}
-          <div class="g" style="position:relative;z-index:1;flex:none;align-self:center;margin:16px 0 8px;background:linear-gradient(#FFF6CF,#F8E7A2);border-radius:999px;padding:0 16px;font-size:16px;font-weight:700;box-shadow:0 4px 10px rgba(53,64,74,.12)">${esc(bannerText)}</div>
-          <div style="position:absolute;right:12px;top:108px;z-index:1;width:46px;height:46px;border-radius:50%;background:#fff;border:3px solid #FFF3C4;box-shadow:0 5px 12px rgba(53,64,74,.16);display:flex;align-items:center;justify-content:center;pointer-events:none" aria-hidden="true"><svg width="28" height="28"><use href="#sm"></use></svg></div>
+          <div class="g" style="position:relative;z-index:1;flex:none;align-self:center;margin:6px 0 8px;background:linear-gradient(#FFF6CF,#F8E7A2);border-radius:999px;padding:0 16px;font-size:16px;font-weight:700;box-shadow:0 4px 10px rgba(53,64,74,.12)">${esc(bannerText)}</div>
+          <div style="position:absolute;right:12px;top:138px;z-index:1;width:46px;height:46px;border-radius:50%;background:#fff;border:3px solid #FFF3C4;box-shadow:0 5px 12px rgba(53,64,74,.16);display:flex;align-items:center;justify-content:center;pointer-events:none" aria-hidden="true"><svg width="28" height="28"><use href="#sm"></use></svg></div>
 
-          <div id="chat-scroll-area" style="position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:8px 12px 12px">
-            ${msgHtml}
-            ${state.partnerTyping && !state.roomEndedReason ? `
-              <div class="m" style="align-items:center">
-                <div class="av" style="background:${esc(state.partner?.avatar_bg || "#fff")}">${renderAvatar(state.partner?.avatar_type, state.partner?.avatar_value, cfg, 30)}</div>
-                <div class="bub gr" style="display:flex;gap:4px;padding:13px 14px"><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main);opacity:.35"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main);opacity:.6"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--text-main)"></i></div>
-                <span class="g" style="font-size:16px;font-weight:700;color:var(--text-muted)">${esc(cfg.chat.typingLabel)}</span>
-              </div>
-            ` : ""}
-          </div>
+          <div id="chat-scroll-area" style="position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:8px 12px 12px">${msgHtml}</div>
 
-          <div style="position:relative;z-index:2;flex:none;display:flex;gap:10px;padding:6px 12px 10px">
-            <button class="pill by" data-action="skip-chat">${esc(cfg.chat.skipBtn)}</button>
-            <button class="pill pk" data-action="end-chat">${esc(cfg.chat.endBtn)}</button>
-          </div>
 
           ${(state.emojiOpen || state.stickerOpen) ? `
             <div class="sh" style="margin:0 12px 8px;padding:8px 12px;background:#fff;border-radius:18px;display:flex;flex-wrap:wrap;gap:8px;z-index:10">
@@ -974,7 +986,7 @@
           <form id="chat-form" style="position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px 18px;background:linear-gradient(var(--ft-top),var(--ft-bot));box-shadow:0 -4px 14px rgba(248,231,162,.7)">
             <button type="button" class="ic" data-action="toggle-sticker" aria-label="add"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></button>
             <div style="position:relative;flex:1">
-              <input id="chat-msg-inp" aria-label="message" value="${esc(state.msgInput)}" ${state.roomEndedReason ? "disabled" : ""} placeholder="${esc(state.roomEndedReason ? "chat ended" : cfg.chat.inputPlaceholder)}" style="width:100%;height:44px;border:0;border-radius:999px;background:#fff;padding:0 48px 0 16px;font:600 15px var(--font-body);color:var(--text-main);box-shadow:inset 0 2px 5px rgba(53,64,74,.1);outline:none" />
+              <input id="chat-msg-inp" aria-label="message" enterkeyhint="send" autocomplete="off" value="${esc(state.msgInput)}" ${state.roomEndedReason ? "disabled" : ""} placeholder="${esc(state.roomEndedReason ? "chat ended" : cfg.chat.inputPlaceholder)}" style="width:100%;height:44px;border:0;border-radius:999px;background:#fff;padding:0 48px 0 16px;font:600 15px var(--font-body);color:var(--text-main);box-shadow:inset 0 2px 5px rgba(53,64,74,.1);outline:none" />
               <button type="button" data-action="toggle-emoji" aria-label="emoji" style="position:absolute;right:2px;top:0;width:44px;height:44px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9" fill="#F8E7A2" stroke="none"></circle><circle cx="9" cy="10" r=".7" fill="var(--text-main)"></circle><circle cx="15" cy="10" r=".7" fill="var(--text-main)"></circle><path d="M8.5 14q3.5 3.5 7 0"></path></svg></button>
             </div>
             <button type="submit" class="ic" aria-label="send" ${state.roomEndedReason ? "disabled" : ""} style="background:linear-gradient(var(--pk-top),var(--pk-bot))"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
@@ -1153,6 +1165,10 @@
     // MAIN RENDER & EVENT BINDING
     // =========================================================================
     function render() {
+      const activeEl = document.activeElement;
+      const activeId = activeEl && activeEl.id ? activeEl.id : "";
+      const selStart = typeof activeEl?.selectionStart === "number" ? activeEl.selectionStart : null;
+      const selEnd = typeof activeEl?.selectionEnd === "number" ? activeEl.selectionEnd : null;
       applyThemeVariables();
       const cfg = state.isPreviewMode ? state.draftConfig : state.siteConfig;
       let screenHtml = "";
@@ -1179,6 +1195,15 @@
       `;
 
       bindEvents();
+      if (activeId) {
+        const nextEl = document.getElementById(activeId);
+        if (nextEl && typeof nextEl.focus === "function") {
+          nextEl.focus({ preventScroll: true });
+          if (selStart !== null && selEnd !== null && typeof nextEl.setSelectionRange === "function") {
+            try { nextEl.setSelectionRange(selStart, selEnd); } catch {}
+          }
+        }
+      }
       const chatScroll = document.getElementById("chat-scroll-area");
       if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
     }
@@ -1237,10 +1262,13 @@
         } else {
           render();
         }
-      } catch {
-        safeDel("eom_session_token");
-        state.sessionToken = "";
-        state.user = null;
+      } catch (err) {
+        const msg = String(err?.message || "").toLowerCase();
+        if (msg.includes("sesi") || msg.includes("tidak valid") || msg.includes("diblokir") || msg.includes("kadaluarsa")) {
+          safeDel("eom_session_token");
+          state.sessionToken = "";
+          state.user = null;
+        }
         render();
       }
     }
@@ -1312,7 +1340,7 @@
           if (!state.messages.some((x) => x.id === m.id)) {
             state.messages.push(m);
             if (m.sender_id !== state.user.id) state.partnerTyping = false;
-            render();
+            updateChatMessagesDom();
           }
         })
         .on("postgres_changes", { event: "UPDATE", schema: "public", table: "chat_rooms", filter: `id=eq.${room.id}` }, (payload) => {
@@ -1329,9 +1357,9 @@
             state.partnerTyping = !!payload.payload.typing;
             if (state.typingClearTimer) clearTimeout(state.typingClearTimer);
             if (state.partnerTyping) {
-              state.typingClearTimer = setTimeout(() => { state.partnerTyping = false; render(); }, 3500);
+              state.typingClearTimer = setTimeout(() => { state.partnerTyping = false; updateChatMessagesDom(); }, 3500);
             }
-            render();
+            updateChatMessagesDom();
           }
         })
         .subscribe();
@@ -1465,7 +1493,17 @@
             state.pAvatarBg = res.user.avatar_bg || "#F5C8D7";
             state.pinInput = "";
             refreshStats();
-            state.view = "persona";
+            let resumed = false;
+            if (state.authMode === "login") {
+              try {
+                const activeRes = await callRpc("get_active_room", { p_token: state.sessionToken });
+                if (activeRes && activeRes.active) {
+                  await enterChatRoom(activeRes.room, activeRes.partner);
+                  resumed = true;
+                }
+              } catch {}
+            }
+            if (!resumed) state.view = "persona";
             showToast(state.authMode === "login" ? "Login berhasil!" : "Akun berhasil dibuat!");
           } catch (err) { state.authError = err.message; }
           finally { state.authLoading = false; render(); }
@@ -1747,7 +1785,7 @@
             const msgs = await callRpc("get_room_messages", { p_token: state.sessionToken, p_room_id: state.activeRoom.id });
             if (Array.isArray(msgs)) {
               state.messages = msgs;
-              render();
+              updateChatMessagesDom();
             }
           }
         } catch {}
