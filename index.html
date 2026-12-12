@@ -1466,6 +1466,15 @@
             render();
           }
         })
+        .on("broadcast", { event: "msg" }, (payload) => {
+          const m = payload.payload;
+          if (!m || !m.id) return;
+          if (!state.messages.some((x) => x.id === m.id)) {
+            state.messages.push(m);
+            if (m.sender_id !== state.user.id) state.partnerTyping = false;
+            updateChatMessagesDom();
+          }
+        })
         .on("broadcast", { event: "typing" }, (payload) => {
           if (payload.payload && payload.payload.user_id !== state.user.id) {
             state.partnerTyping = !!payload.payload.typing;
@@ -1713,6 +1722,7 @@
               try {
                 const sent = await callRpc("send_chat_message", { p_token: state.sessionToken, p_room_id: state.activeRoom.id, p_content: txt, p_msg_type: "sticker" });
                 if (!state.messages.some((x) => x.id === sent.id)) state.messages.push(sent);
+                if (state.roomChannel) state.roomChannel.send({ type: "broadcast", event: "msg", payload: sent });
                 render();
               } catch (err) { showToast(err.message); }
             }
@@ -1731,6 +1741,7 @@
           try {
             const sent = await callRpc("send_chat_message", { p_token: state.sessionToken, p_room_id: state.activeRoom.id, p_content: text, p_msg_type: "text" });
             if (!state.messages.some((x) => x.id === sent.id)) state.messages.push(sent);
+            if (state.roomChannel) state.roomChannel.send({ type: "broadcast", event: "msg", payload: sent });
             updateChatMessagesDom();
           } catch (err) { showToast(err.message); }
         });
