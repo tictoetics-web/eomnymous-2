@@ -77,6 +77,7 @@
       background-size: var(--grid-size) var(--grid-size);
       box-shadow: 0 20px 50px rgba(53, 64, 74, 0.16);
     }
+    .app-frame.no-grid { background-image: none; }
 
     @media (max-width: 450px) {
       .app-frame { max-width: 100%; box-shadow: none; }
@@ -943,7 +944,7 @@
         : cfg.chat.systemBanner;
 
       return `
-        <div style="display:flex;flex-direction:column;height:100vh;height:100dvh;max-height:100dvh;position:relative">
+        <div style="display:flex;flex-direction:column;height:100vh;height:100dvh;max-height:100dvh;position:relative;background:var(--bg-color)">
           <header class="hd" style="gap:8px;padding:0 10px">
             <button class="ic" data-action="end-chat" aria-label="back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
             <div class="av" style="width:42px;height:42px;border:2px solid #fff;background:${esc(state.partner?.avatar_bg || "#fff")}">${renderAvatar(state.partner?.avatar_type, state.partner?.avatar_value, cfg, 34)}</div>
@@ -969,7 +970,6 @@
 
           ${renderMascot(cfg, 58, "cut", "position:absolute;right:62px;top:44px;z-index:3;transform:rotate(-6deg);pointer-events:none")}
           <div class="g" style="position:relative;z-index:1;flex:none;align-self:center;margin:6px 0 8px;background:linear-gradient(#FFF6CF,#F8E7A2);border-radius:999px;padding:0 16px;font-size:16px;font-weight:700;box-shadow:0 4px 10px rgba(53,64,74,.12)">${esc(bannerText)}</div>
-          <div style="position:absolute;right:12px;top:138px;z-index:1;width:46px;height:46px;border-radius:50%;background:#fff;border:3px solid #FFF3C4;box-shadow:0 5px 12px rgba(53,64,74,.16);display:flex;align-items:center;justify-content:center;pointer-events:none" aria-hidden="true"><svg width="28" height="28"><use href="#sm"></use></svg></div>
 
           <div id="chat-scroll-area" style="position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:8px 12px 12px">${msgHtml}</div>
 
@@ -1189,7 +1189,7 @@
         <div class="app-viewport">
           ${state.toast ? `<div class="toast-pill">${esc(state.toast)}</div>` : ""}
           ${previewBar}
-          <div class="app-frame">${renderSvgDefs()}${screenHtml}</div>
+          <div class="app-frame ${(state.view === "landing" || state.view === "chat") ? "no-grid" : ""}">${renderSvgDefs()}${screenHtml}</div>
           ${renderModals()}
         </div>
       `;
