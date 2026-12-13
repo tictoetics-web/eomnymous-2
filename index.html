@@ -694,7 +694,7 @@
           const em = String(error.message || "").toLowerCase();
           if (em.includes("suspended") || em.includes("diblokir") || em.includes("banned")) {
             markDeviceBanned();
-          } else if (em.includes("paused") || em.includes("502") || em.includes("503") || em.includes("504") || em.includes("failed to fetch") || em.includes("networkerror") || em.includes("load failed")) {
+          } else if (em.includes("paused") || em.includes("540") || em.includes("502") || em.includes("503") || em.includes("504") || em.includes("failed to fetch") || em.includes("networkerror") || em.includes("load failed") || em.includes("unexpected token")) {
             if (typeof navigator === "undefined" || navigator.onLine !== false) {
               state.sitePaused = true;
               render();
@@ -706,7 +706,7 @@
         return data;
       } catch (err) {
         const em = String(err?.message || "").toLowerCase();
-        if (em.includes("paused") || em.includes("502") || em.includes("503") || em.includes("504") || em.includes("failed to fetch") || em.includes("networkerror") || em.includes("load failed")) {
+        if (em.includes("paused") || em.includes("540") || em.includes("502") || em.includes("503") || em.includes("504") || em.includes("failed to fetch") || em.includes("networkerror") || em.includes("load failed") || em.includes("unexpected token")) {
           if (typeof navigator === "undefined" || navigator.onLine !== false) {
             state.sitePaused = true;
             render();
@@ -1431,10 +1431,15 @@
       try {
         const d = await callRpc("get_public_stats");
         if (d) {
+          state.sitePaused = false;
           state.stats = d;
           if (state.view === "landing") render();
         }
-      } catch {}
+      } catch {
+        if (typeof navigator === "undefined" || navigator.onLine !== false) {
+          if (!state.sitePaused) { state.sitePaused = true; render(); }
+        }
+      }
     }
 
     async function loadSiteConfig() {
