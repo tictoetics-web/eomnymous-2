@@ -813,7 +813,7 @@
       ).join("");
       return `
         <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:30px 22px 86px;text-align:center;gap:14px;position:relative;z-index:2">
-          ${renderLogo(cfg, "lg")}
+          <div class="d" style="display:flex;align-items:center;gap:8px;font-size:26px;font-weight:800;letter-spacing:.5px">${renderBrandLogo(cfg)}${esc(cfg.identity.brandName)}</div>
           <div style="margin:6px 0">${renderMascot(cfg, 88)}</div>
           <div class="sh" style="width:100%;max-width:340px;background:#FFFDF6;border-radius:26px;padding:22px 20px;display:flex;flex-direction:column;gap:10px;align-items:center">
             <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:#FFF3C4;font-size:12px;font-weight:800;color:var(--text-main)">● PAUSED</div>
@@ -2120,9 +2120,30 @@
       }
     });
 
+    async function checkSupabaseAlive() {
+      if (!state.sbUrl || !state.sbKey) return;
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 4500);
+        const r = await fetch(`${state.sbUrl.replace(/\/$/, "")}/rest/v1/rpc/get_public_stats`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "apikey": state.sbKey, "Authorization": `Bearer ${state.sbKey}` },
+          body: "{}",
+          signal: ctrl.signal
+        });
+        clearTimeout(tid);
+        if (!r.ok) { state.sitePaused = true; render(); }
+        else if (state.sitePaused) { state.sitePaused = false; render(); }
+      } catch {
+        state.sitePaused = true;
+        render();
+      }
+    }
+
     // Boot
     initSupabase();
     render();
+    checkSupabaseAlive();
     loadSiteConfig();
     refreshStats();
     restoreSession();
