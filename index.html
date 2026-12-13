@@ -574,6 +574,10 @@
       reportDetails: "",
       emojiOpen: false,
       stickerOpen: false,
+      sitePaused: false,
+      customStickerUrl: "",
+      stickerBusy: false,
+      lastStickerSent: 0,
       roomChannel: null,
       lastTypingSent: 0,
       typingClearTimer: null,
@@ -645,7 +649,7 @@
     }
 
     function hasBlockedWords(text) {
-      const roots = ["nyepong", "sepong", "nyepnk", "nyepng", "nyepok", "ngewe", "ngeue", "ngwek", "ngentot", "ngentod", "ngntot", "ngntod", "ngentd", "ngntd", "entot", "entod", "anjing", "anjeng", "anjink", "anying", "anyink", "anjng", "anjg", "kontol", "qontol", "kontl", "kntol", "kntl"];
+      const roots = ["nyepong", "sepong", "nyepnk", "nyepng", "nyepok", "ngewe", "ngeue", "ngwek", "ngentot", "ngentod", "ngntot", "ngntod", "ngentd", "ngntd", "entot", "entod", "anjing", "anjeng", "anjink", "anying", "anyink", "anjng", "anjg", "kontol", "qontol", "kontl", "kntol", "kntl", "waria"];
       const shortWords = new Set(["ajg", "kntl", "ngw", "ngtd", "ngntd", "nypg", "ewe", "ewek"]);
       const collapsed = normalizeBadText(text);
       if (roots.some((r) => collapsed.includes(r))) return true;
@@ -657,13 +661,59 @@
       return false;
     }
 
+    function isDeviceBanned() {
+      if (safeGet("eom_device_lock", "") === "1") return true;
+      try { return document.cookie.split(";").some((c) => c.trim().startsWith("eom_device_lock=1")); }
+      catch { return false; }
+    }
+
+    function markDeviceBanned() {
+      safeSet("eom_device_lock", "1");
+      try { document.cookie = "eom_device_lock=1; max-age=31536000; path=/; SameSite=Lax"; } catch {}
+      safeDel("eom_session_token");
+      state.sessionToken = "";
+      state.user = null;
+      stopChatListeners();
+      stopWaitingListeners();
+      if (state.view !== "landing") state.view = "landing";
+      state.authError = "Akun dan perangkat ini diblokir karena melanggar ketentuan komunitas.";
+    }
+
+    function clearDeviceBan() {
+      safeDel("eom_device_lock");
+      try { document.cookie = "eom_device_lock=; max-age=0; path=/; SameSite=Lax"; } catch {}
+    }
+
     async function callRpc(fn, params = {}) {
       if (!state.supabase) {
         throw new Error("Supabase belum terhubung. Klik ikon sparkle di pojok kanan bawah footer -> Setup Supabase.");
       }
-      const { data, error } = await state.supabase.rpc(fn, params);
-      if (error) throw new Error(error.message || "Terjadi kesalahan server");
-      return data;
+      try {
+        const { data, error } = await state.supabase.rpc(fn, params);
+        if (error) {
+          const em = String(error.message || "").toLowerCase();
+          if (em.includes("suspended") || em.includes("diblokir") || em.includes("banned")) {
+            markDeviceBanned();
+          } else if (em.includes("paused") || em.includes("502") || em.includes("503") || em.includes("504") || em.includes("failed to fetch") || em.includes("networkerror") || em.includes("load failed")) {
+            if (typeof navigator === "undefined" || navigator.onLine !== false) {
+              state.sitePaused = true;
+              render();
+            }
+          }
+          throw new Error(error.message || "Terjadi kesalahan server");
+        }
+        if (state.sitePaused) { state.sitePaused = false; }
+        return data;
+      } catch (err) {
+        const em = String(err?.message || "").toLowerCase();
+        if (em.includes("paused") || em.includes("502") || em.includes("503") || em.includes("504") || em.includes("failed to fetch") || em.includes("networkerror") || em.includes("load failed")) {
+          if (typeof navigator === "undefined" || navigator.onLine !== false) {
+            state.sitePaused = true;
+            render();
+          }
+        }
+        throw err;
+      }
     }
 
     function showToast(msg) {
@@ -756,6 +806,26 @@
     // =========================================================================
     // SCREEN VIEWS
     // =========================================================================
+    function renderPaused(cfg) {
+      const stars = Array.from({ length: 12 }, (_, i) => i === 11
+        ? `<button type="button" data-action="open-dev" aria-label="dev" style="background:none;border:0;padding:4px;cursor:pointer;display:flex"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3L14.5 9.5L21 12L14.5 14.5L12 21L9.5 14.5L3 12L9.5 9.5Z" fill="#FFFDF6"></path></svg></button>`
+        : `<svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3L14.5 9.5L21 12L14.5 14.5L12 21L9.5 14.5L3 12L9.5 9.5Z" fill="#FFFDF6"></path></svg>`
+      ).join("");
+      return `
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:30px 22px 86px;text-align:center;gap:14px;position:relative;z-index:2">
+          ${renderLogo(cfg, "lg")}
+          <div style="margin:6px 0">${renderMascot(cfg, 88)}</div>
+          <div class="sh" style="width:100%;max-width:340px;background:#FFFDF6;border-radius:26px;padding:22px 20px;display:flex;flex-direction:column;gap:10px;align-items:center">
+            <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:#FFF3C4;font-size:12px;font-weight:800;color:var(--text-main)">● PAUSED</div>
+            <h2 class="d" style="margin:0;font-size:24px;line-height:1.2;color:var(--text-main)">web lagi di-pause dulu ya~</h2>
+            <p style="margin:0;font-size:14px;line-height:1.5;color:var(--text-muted);font-weight:600">Eomnymous aku pause dulu yaaa untuk sementara karena beberapa hal yang harus aku pertimbangkan. thank you udah mau pakai dan meramaikan web aku. see you again in a few weeks, tungguin yaaa! ♡</p>
+            <button type="button" data-action="retry-paused" class="btn by" style="width:100%;height:46px;margin-top:6px;font-size:15px">Coba Muat Ulang</button>
+          </div>
+        </div>
+        <div class="ft" aria-hidden="true">${stars}</div>
+      `;
+    }
+
     function renderLanding(cfg) {
       const stars = Array.from({ length: 8 }).map(() => `<svg width="20" height="20"><use href="#so"></use></svg>`).join("");
       return `
@@ -953,6 +1023,47 @@
       `;
     }
 
+    function isStickerImageUrl(m) {
+      if (!m || m.msg_type !== "sticker") return false;
+      const c = String(m.content || "");
+      return c.startsWith("https://") && c.includes("/storage/v1/object/public/avatars/stickers/");
+    }
+
+    function renderChatBubbleContent(m, isMe) {
+      if (isStickerImageUrl(m)) {
+        return `<img src="${esc(m.content)}" alt="sticker" loading="lazy" onerror="this.outerHTML='<span style=\'font-size:12px;opacity:.6\'>[stiker dihapus]</span>'" style="width:116px;height:116px;object-fit:contain;border-radius:16px;display:block;background:transparent" />`;
+      }
+      return `<div class="${isMe ? "bub pk" : "bub gr"}">${esc(m.content)}</div>`;
+    }
+
+    async function loadUserCustomSticker(userId) {
+      if (!userId) return;
+      const cached = safeGet("eom_custom_sticker_" + userId, "");
+      if (cached) { state.customStickerUrl = cached; return; }
+      if (!state.supabase) return;
+      try {
+        const { data } = await state.supabase.storage.from("avatars").list(`stickers/${userId}`, { limit: 1 });
+        if (data && data.length > 0) {
+          const { data: pubData } = state.supabase.storage.from("avatars").getPublicUrl(`stickers/${userId}/${data[0].name}`);
+          if (pubData?.publicUrl) {
+            state.customStickerUrl = pubData.publicUrl;
+            safeSet("eom_custom_sticker_" + userId, pubData.publicUrl);
+          }
+        }
+      } catch {}
+    }
+
+    async function deleteOldStickers(userId) {
+      if (!state.supabase || !userId) return;
+      try {
+        const { data } = await state.supabase.storage.from("avatars").list(`stickers/${userId}`, { limit: 20 });
+        if (data && data.length > 0) {
+          const paths = data.map((f) => `stickers/${userId}/${f.name}`);
+          await state.supabase.storage.from("avatars").remove(paths);
+        }
+      } catch {}
+    }
+
     function buildChatMessagesHtml(cfg) {
       const msgs = state.messages.map((m) => {
         const isMe = state.user && m.sender_id === state.user.id;
@@ -962,7 +1073,7 @@
             <div>
               ${!isMe ? `<div class="nm">${esc(state.partner?.nickname || "stranger")}</div>` : ""}
               <div class="row">
-                <div class="${isMe ? "bub pk" : "bub gr"}">${esc(m.content)}</div>
+                ${renderChatBubbleContent(m, isMe)}
                 <span class="t">${fmtTime(m.created_at)}</span>
               </div>
             </div>
@@ -1001,7 +1112,7 @@
             <div>
               ${!isMe ? `<div class="nm">${esc(state.partner?.nickname || "stranger")}</div>` : ""}
               <div class="row">
-                <div class="${isMe ? "bub pk" : "bub gr"}">${esc(m.content)}</div>
+                ${renderChatBubbleContent(m, isMe)}
                 <span class="t">${fmtTime(m.created_at)}</span>
               </div>
             </div>
@@ -1061,11 +1172,28 @@
 
 
           ${(state.emojiOpen || state.stickerOpen) ? `
-            <div class="sh" style="margin:0 12px 8px;padding:8px 12px;background:#fff;border-radius:18px;display:flex;flex-wrap:wrap;gap:8px;z-index:10">
-              ${(state.emojiOpen
-                ? ["( >w< )", "( :3 )", "( ^_^ )", "✨", "🍓", "💛", "🌸", "🫶", "🥺", "🍵"]
-                : ["hi! 👋", "siapa karaktermu?", "boleh kenalan?", "brb sebentar~", "seru banget! ✨"]
-              ).map((item) => `<button type="button" data-quick="${esc(item)}" data-qtype="${state.emojiOpen ? "emoji" : "sticker"}" style="border:0;border-radius:999px;padding:5px 11px;background:#EEF6FC;font-size:13px;font-weight:700;color:var(--text-main)">${esc(item)}</button>`).join("")}
+            <div class="sh" style="margin:0 12px 8px;padding:10px 12px;background:#fff;border-radius:18px;display:flex;flex-direction:column;gap:8px;z-index:10">
+              ${state.stickerOpen ? `
+                <input id="sticker-file-inp" type="file" accept="image/png,image/jpeg,image/webp" style="display:none" />
+                <div style="display:flex;align-items:center;gap:8px;padding-bottom:6px;border-bottom:1px solid #EEF6FC">
+                  ${state.customStickerUrl ? `
+                    <button type="button" data-action="send-custom-sticker" style="border:2px solid #EEF6FC;border-radius:14px;padding:4px 8px;background:#F9FCFF;display:flex;align-items:center;gap:6px;cursor:pointer">
+                      <img src="${esc(state.customStickerUrl)}" alt="my sticker" style="width:44px;height:44px;object-fit:contain;border-radius:10px" />
+                      <span style="font-size:12px;font-weight:800;color:var(--text-main)">Kirim</span>
+                    </button>
+                    <button type="button" data-action="pick-sticker-file" ${state.stickerBusy ? "disabled" : ""} style="border:0;border-radius:999px;padding:6px 11px;background:#EEF6FC;font-size:12px;font-weight:800;color:var(--text-main)">${state.stickerBusy ? "..." : "Ganti"}</button>
+                    <button type="button" data-action="delete-custom-sticker" ${state.stickerBusy ? "disabled" : ""} style="border:0;border-radius:999px;padding:6px 11px;background:#FDE7ED;font-size:12px;font-weight:800;color:#B83B5E">Hapus</button>
+                  ` : `
+                    <button type="button" data-action="pick-sticker-file" ${state.stickerBusy ? "disabled" : ""} style="border:0;border-radius:999px;padding:7px 13px;background:#EEF6FC;font-size:12px;font-weight:800;color:var(--text-main)">${state.stickerBusy ? "Mengunggah..." : "+ Upload Stiker Saya (1 slot)"}</button>
+                  `}
+                </div>
+              ` : ""}
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                ${(state.emojiOpen
+                  ? ["( >w< )", "( :3 )", "( ^_^ )", "✨", "🍓", "💛", "🌸", "🫶", "🥺", "🍵"]
+                  : ["hi! 👋", "siapa karaktermu?", "boleh kenalan?", "brb sebentar~", "seru banget! ✨"]
+                ).map((item) => `<button type="button" data-quick="${esc(item)}" data-qtype="${state.emojiOpen ? "emoji" : "sticker"}" style="border:0;border-radius:999px;padding:5px 11px;background:#EEF6FC;font-size:13px;font-weight:700;color:var(--text-main)">${esc(item)}</button>`).join("")}
+              </div>
             </div>
           ` : ""}
 
@@ -1258,7 +1386,8 @@
       applyThemeVariables();
       const cfg = state.isPreviewMode ? state.draftConfig : state.siteConfig;
       let screenHtml = "";
-      if (state.view === "landing") screenHtml = renderLanding(cfg);
+      if (state.sitePaused && !state.isPreviewMode && !state.devDashboardOpen) screenHtml = renderPaused(cfg);
+      else if (state.view === "landing") screenHtml = renderLanding(cfg);
       else if (state.view === "login") screenHtml = renderLogin(cfg);
       else if (state.view === "persona") screenHtml = renderPersona(cfg);
       else if (state.view === "waiting") screenHtml = renderWaiting(cfg);
@@ -1435,6 +1564,7 @@
     }
 
     async function enterChatRoom(room, partner) {
+      if (state.user) loadUserCustomSticker(state.user.id);
       stopWaitingListeners();
       stopChatListeners();
       state.activeRoom = room;
@@ -1523,7 +1653,32 @@
           else if (act === "open-report") { state.chatMenuOpen = false; state.reportModalOpen = true; render(); }
           else if (act === "close-report") { state.reportModalOpen = false; render(); }
           else if (act === "toggle-emoji") { state.emojiOpen = !state.emojiOpen; state.stickerOpen = false; render(); }
-          else if (act === "toggle-sticker") { state.stickerOpen = !state.stickerOpen; state.emojiOpen = false; render(); }
+          else if (act === "toggle-sticker") { state.stickerOpen = !state.stickerOpen; state.emojiOpen = false; if (state.stickerOpen && state.user) loadUserCustomSticker(state.user.id).then(() => { if (state.stickerOpen) render(); }); render(); }
+          else if (act === "pick-sticker-file") { const inp = document.getElementById("sticker-file-inp"); if (inp) inp.click(); }
+          else if (act === "delete-custom-sticker") {
+            if (!state.user || state.stickerBusy) return;
+            state.stickerBusy = true; render();
+            try {
+              await deleteOldStickers(state.user.id);
+              safeDel("eom_custom_sticker_" + state.user.id);
+              state.customStickerUrl = "";
+              showToast("Stiker dihapus");
+            } catch (err) { showToast("Gagal hapus stiker: " + err.message); }
+            finally { state.stickerBusy = false; render(); }
+          }
+          else if (act === "send-custom-sticker") {
+            if (!state.customStickerUrl || !state.activeRoom || state.roomEndedReason) return;
+            const now = Date.now();
+            if (now - state.lastStickerSent < 3000) { showToast("Tunggu sebentar sebelum kirim stiker lagi."); return; }
+            state.lastStickerSent = now;
+            state.stickerOpen = false;
+            try {
+              const sent = await callRpc("send_chat_message", { p_token: state.sessionToken, p_room_id: state.activeRoom.id, p_content: state.customStickerUrl, p_msg_type: "sticker" });
+              if (!state.messages.some((x) => x.id === sent.id)) state.messages.push(sent);
+              if (state.roomChannel) state.roomChannel.send({ type: "broadcast", event: "msg", payload: sent });
+              render();
+            } catch (err) { showToast(err.message); }
+          }
           else if (act === "logout") {
             state.menuOpen = false;
             if (state.supabase && state.sessionToken) callRpc("logout_user", { p_token: state.sessionToken }).catch(() => {});
@@ -1550,6 +1705,16 @@
               stopChatListeners(); state.activeRoom = null; state.partner = null; state.messages = []; state.view = "landing"; render();
               showToast("Pengguna diblokir & obrolan diakhiri.");
             } catch (err) { showToast(err.message); }
+          }
+          else if (act === "retry-paused") {
+            state.sitePaused = false;
+            render();
+            try {
+              await loadSiteConfig();
+              await refreshStats();
+              await restoreSession();
+              if (!state.sitePaused) showToast("Web sudah aktif kembali!");
+            } catch { showToast("Masih di-pause, coba lagi nanti ya~"); }
           }
           else if (act === "open-dev") {
             if (state.devToken && state.supabase) { state.devDashboardOpen = true; render(); }
@@ -1602,6 +1767,11 @@
           e.preventDefault();
           state.authError = "";
           if (!state.supabase) { state.authError = "Supabase belum terhubung. Klik ikon sparkle di pojok kanan bawah footer."; render(); return; }
+          if (state.authMode === "register" && isDeviceBanned()) {
+            state.authError = "Perangkat ini diblokir dari pendaftaran akun baru karena pelanggaran ketentuan.";
+            render();
+            return;
+          }
           state.authLoading = true; render();
           try {
             const fn = state.authMode === "login" ? "login_user" : "register_user";
@@ -1701,6 +1871,28 @@
 
       const chatForm = document.getElementById("chat-form");
       if (chatForm) {
+        const sfi = document.getElementById("sticker-file-inp");
+        if (sfi) {
+          sfi.addEventListener("change", async () => {
+            const file = sfi.files && sfi.files[0];
+            if (!file || !state.supabase || !state.user) return;
+            if (file.type === "image/gif" || /\.gif$/i.test(file.name || "")) { showToast("Format GIF tidak didukung. Pilih gambar JPG/PNG/WEBP."); return; }
+            if (file.size > 5 * 1024 * 1024) { showToast("Ukuran file maksimal 5MB"); return; }
+            state.stickerBusy = true; render();
+            try {
+              const comp = await compressImageFile(file, 160, 0.72);
+              await deleteOldStickers(state.user.id);
+              const path = `stickers/${state.user.id}/${Date.now()}_s160.${comp.ext}`;
+              const { error: upErr } = await state.supabase.storage.from("avatars").upload(path, comp.blob, { upsert: true, contentType: comp.contentType, cacheControl: "31536000" });
+              if (upErr) throw upErr;
+              const { data: pubData } = state.supabase.storage.from("avatars").getPublicUrl(path);
+              state.customStickerUrl = pubData.publicUrl;
+              safeSet("eom_custom_sticker_" + state.user.id, pubData.publicUrl);
+              showToast("Stiker tersimpan (1 slot aktif)!");
+            } catch (err) { showToast("Gagal unggah stiker: " + err.message); }
+            finally { state.stickerBusy = false; render(); }
+          });
+        }
         const mi = document.getElementById("chat-msg-inp");
         mi.addEventListener("input", () => {
           state.msgInput = mi.value;
@@ -1778,7 +1970,7 @@
             state.devToken = res.dev_token;
             if (res.draft_config && Object.keys(res.draft_config).length > 0) state.draftConfig = deepMerge(DEFAULT_SITE_CONFIG, res.draft_config);
             else if (res.published_config && Object.keys(res.published_config).length > 0) state.draftConfig = deepMerge(DEFAULT_SITE_CONFIG, res.published_config);
-            state.devPinModal = false; state.devDashboardOpen = true; showToast("Developer Mode aktif");
+            clearDeviceBan(); state.devPinModal = false; state.devDashboardOpen = true; showToast("Developer Mode aktif");
           } catch (err) { state.devPinError = err.message; }
           finally { state.devBusy = false; render(); }
         });
