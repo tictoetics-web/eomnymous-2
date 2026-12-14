@@ -2169,7 +2169,7 @@
           if (state.devTab === "reports" && state.supabase && state.devToken) {
             try { state.devReports = await callRpc("dev_get_reports", { p_dev_token: state.devToken }) || []; } catch {}
           } else if (state.devTab === "archive" && state.supabase && state.devToken) {
-            try { state.devMembers = await callRpc("dev_get_members", { p_dev_token: state.devToken, p_search: state.devMemberSearch }) || []; } catch {}
+            try { state.devMembers = await callRpc("dev_get_members", { p_dev_token: state.devToken, p_search: state.devMemberSearch }) || []; } catch (err) { showToast("Archive error: " + (err.message || err)); }
           }
           render();
         });
