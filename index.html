@@ -874,7 +874,7 @@
           <div style="display:flex;align-items:center;gap:8px">
             ${!state.user
               ? `<button data-action="go-login" class="btn" style="height:44px;padding:0 18px;background:#fff;font-size:15px;box-shadow:0 3px 8px rgba(53,64,74,.14)">${esc(cfg.landing.loginBtn)}</button>`
-              : `<button data-action="go-persona" class="btn" style="height:40px;padding:0 14px;background:#fff;font-size:13px;gap:6px;box-shadow:0 3px 8px rgba(53,64,74,.14)"><span style="width:8px;height:8px;border-radius:50%;background:var(--online-dot)"></span>${esc(state.user.nickname)}</button>`
+              : `<button data-action="randomize-anon" title="Acak Nickname" class="btn" style="height:40px;padding:0 14px;background:#fff;font-size:13px;gap:6px;box-shadow:0 3px 8px rgba(53,64,74,.14)"><span style="width:8px;height:8px;border-radius:50%;background:var(--online-dot)"></span>${esc(state.user.nickname)} <span style="opacity:.6;font-size:11px">↻</span></button>`
             }
             <button class="ic" data-action="toggle-menu" aria-label="menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
           </div>
@@ -882,7 +882,7 @@
 
         ${state.menuOpen ? `
           <div class="sh" style="position:absolute;top:72px;right:12px;width:210px;background:#fff;border-radius:20px;padding:10px;z-index:50;display:flex;flex-direction:column;gap:6px">
-            ${state.user ? `<button class="btn by" data-action="go-persona" style="height:40px;font-size:14px">Edit Persona</button>` : ""}
+            ${state.user ? `<button class="btn by" data-action="randomize-anon" style="height:40px;font-size:14px">Acak Nickname</button>` : ""}
             <button class="btn pk" data-action="start-chat" style="height:40px;font-size:14px">${esc(cfg.landing.ctaPrimary)}</button>
             ${state.user ? `<button class="btn" data-action="logout" style="height:38px;font-size:13px;background:#EEF6FC">Logout</button>` : ""}
           </div>
@@ -893,7 +893,19 @@
           <div style="display:inline-block;transform:rotate(-3deg)"><span class="d" style="background:#DCEFFC;padding:0 9px;font-size:21px;font-weight:800">${esc(cfg.identity.badge1)}</span><br><span class="g" style="background:#F8E7A2;padding:0 9px;margin-left:16px;font-size:17px;font-weight:700">${esc(cfg.identity.badge2)}</span></div>
           <h1 class="d" style="width:100%;margin:14px 0 0;font-size:50px;line-height:.98;font-weight:800;letter-spacing:-.5px">${esc(cfg.landing.heroLine1)}<br>${esc(cfg.landing.heroLine2)}<br>${esc(cfg.landing.heroLine3)}<br><span style="display:inline-block;background:linear-gradient(transparent 52%,#F8E7A2 52%);padding:0 6px">${esc(cfg.landing.heroHighlight)}</span></h1>
           <p style="margin:16px 0 0;font-size:16px;line-height:1.5;max-width:330px">${esc(cfg.landing.heroDesc)}</p>
-          <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px">
+          ${state.user ? `
+            <div class="sh" style="margin-top:16px;padding:10px 14px;background:#fff;border-radius:18px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                <div style="width:38px;height:38px;border-radius:50%;background:${esc(state.user.avatar_bg || "#F5C8D7")};display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none">${renderAvatar(state.user.avatar_type, state.user.avatar_value, cfg, 30)}</div>
+                <div style="line-height:1.15;min-width:0">
+                  <div style="font-size:11px;font-weight:800;color:var(--text-muted)">NICKNAME SAAT INI</div>
+                  <div class="d" style="font-size:17px;font-weight:800">${esc(state.user.nickname)}</div>
+                </div>
+              </div>
+              <button type="button" data-action="randomize-anon" class="btn by" style="height:34px;padding:0 12px;font-size:12px;flex:none">Acak Nickname</button>
+            </div>
+          ` : ""}
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
             <button data-action="start-chat" class="btn" style="height:54px;font-size:18px;letter-spacing:.5px;background:linear-gradient(var(--by-top),var(--by-bot));box-shadow:0 6px 14px rgba(53,64,74,.2),inset 0 2px 0 #fff">${esc(cfg.landing.ctaPrimary)}</button>
             <button data-action="scroll-how" class="btn" style="height:48px;font-size:16px;letter-spacing:.5px;background:#fff;box-shadow:0 4px 10px rgba(53,64,74,.12)">${esc(cfg.landing.ctaSecondary)}</button>
           </div>
@@ -1052,7 +1064,7 @@
       return `
         <header class="hd" style="justify-content:space-between;padding-left:18px">
           <a href="#home" data-action="cancel-search" class="d" style="display:flex;align-items:center;gap:6px;font-size:23px;font-weight:800;text-decoration:none;letter-spacing:.5px">${renderBrandLogo(cfg)}${esc(cfg.identity.brandName)}</a>
-          <button class="ic" data-action="cancel-to-persona" aria-label="persona"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+          <button class="ic" data-action="cancel-search" aria-label="back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
         </header>
         <section style="position:relative;flex:none;height:300px;margin-top:8px" aria-hidden="true">
           <div class="ring"></div><div class="ring" style="animation-delay:.8s"></div><div class="ring" style="animation-delay:1.6s"></div>
@@ -1067,9 +1079,12 @@
         <h1 class="d" style="margin:4px 22px 0;text-align:center;font-size:40px;line-height:1;font-weight:800">${esc(cfg.waiting.titleLine1)}<br><span style="display:inline-block;background:linear-gradient(transparent 52%,#F8E7A2 52%);padding:0 6px">${esc(cfg.waiting.titleHighlight)}</span></h1>
         <p style="margin:12px auto 0;max-width:270px;text-align:center;font-size:16px;line-height:1.5">${esc(cfg.waiting.subtitle)}</p>
         <div id="wait-timer-pill" class="g sh" style="align-self:center;display:flex;align-items:center;gap:8px;margin-top:14px;background:#fff;border-radius:999px;padding:2px 16px;font-size:18px;font-weight:700"><i style="width:9px;height:9px;border-radius:50%;background:var(--online-dot)"></i>${esc(cfg.waiting.statusPrefix)} · ${fmtTimer(state.waitSeconds)}</div>
-        <div class="sh" style="display:flex;align-items:center;gap:12px;margin:16px 40px 0;background:#fff;border-radius:22px;padding:10px 16px">
-          <div style="flex:none;width:42px;height:42px;border-radius:50%;background:${esc(state.user?.avatar_bg || "#F5C8D7")};display:flex;align-items:center;justify-content:center;overflow:hidden">${renderAvatar(state.user?.avatar_type, state.user?.avatar_value, cfg, 34)}</div>
-          <div style="line-height:1.15"><div style="font-size:12px;font-weight:800;letter-spacing:.5px">${esc(cfg.waiting.chattingAsLabel)}</div><div class="d" style="font-size:18px;font-weight:800">${esc(state.user?.nickname || "stranger")}</div></div>
+        <div class="sh" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 32px 0;background:#fff;border-radius:22px;padding:10px 14px">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+            <div style="flex:none;width:42px;height:42px;border-radius:50%;background:${esc(state.user?.avatar_bg || "#F5C8D7")};display:flex;align-items:center;justify-content:center;overflow:hidden">${renderAvatar(state.user?.avatar_type, state.user?.avatar_value, cfg, 34)}</div>
+            <div style="line-height:1.15"><div style="font-size:12px;font-weight:800;letter-spacing:.5px">${esc(cfg.waiting.chattingAsLabel)}</div><div class="d" style="font-size:18px;font-weight:800">${esc(state.user?.nickname || "anon001")}</div></div>
+          </div>
+          <button type="button" data-action="randomize-anon" class="btn by" style="height:32px;padding:0 11px;font-size:12px;flex:none">Acak</button>
         </div>
         <button data-action="cancel-search" class="btn" style="margin:18px 22px 20px;height:54px;background:#fff;font-size:17px;letter-spacing:.5px;box-shadow:0 5px 12px rgba(53,64,74,.16)">${esc(cfg.waiting.cancelBtn)}</button>
         <div class="ft" aria-hidden="true">${stars}</div>
@@ -1473,7 +1488,7 @@
       if (state.sitePaused && !state.isPreviewMode && !state.devDashboardOpen) screenHtml = renderPaused(cfg);
       else if (state.view === "landing") screenHtml = renderLanding(cfg);
       else if (state.view === "login") screenHtml = renderLogin(cfg);
-      else if (state.view === "persona") screenHtml = renderPersona(cfg);
+      else if (state.view === "persona") { state.view = "landing"; screenHtml = renderLanding(cfg); }
       else if (state.view === "waiting") screenHtml = renderWaiting(cfg);
       else if (state.view === "chat") screenHtml = renderChat(cfg);
 
@@ -1707,6 +1722,31 @@
         .subscribe();
     }
 
+    async function randomizeAnonIdentity() {
+      if (!state.supabase || !state.sessionToken || !state.user) return;
+      const num = String(Math.floor(1 + Math.random() * 999)).padStart(3, "0");
+      const nick = "anon" + num;
+      const ap = AVATAR_PRESETS[Math.floor(Math.random() * AVATAR_PRESETS.length)];
+      try {
+        const updated = await callRpc("update_persona", {
+          p_token: state.sessionToken,
+          p_nickname: nick,
+          p_status_message: "",
+          p_avatar_type: "preset",
+          p_avatar_value: ap.id,
+          p_avatar_bg: ap.bg
+        });
+        state.user = updated;
+        state.pNickname = updated.nickname;
+        state.pStatus = "";
+        state.pAvatarType = updated.avatar_type;
+        state.pAvatarValue = updated.avatar_value;
+        state.pAvatarBg = updated.avatar_bg;
+        render();
+        showToast("Nickname diacak: " + updated.nickname);
+      } catch (err) { showToast(err.message); }
+    }
+
     async function startMatchmaking() {
       if (!state.supabase) { showToast("Hubungkan Supabase terlebih dahulu (ikon sparkle di footer)"); return; }
       if (!state.user || !state.sessionToken) { state.view = "login"; render(); return; }
@@ -1726,7 +1766,7 @@
           const act = el.getAttribute("data-action");
           if (act === "go-landing") { e.preventDefault(); state.menuOpen = false; stopWaitingListeners(); state.view = "landing"; render(); }
           else if (act === "go-login") { state.view = "login"; state.authError = ""; render(); }
-          else if (act === "go-persona") { state.menuOpen = false; state.view = "persona"; render(); }
+          else if (act === "go-persona" || act === "randomize-anon") { state.menuOpen = false; await randomizeAnonIdentity(); }
           else if (act === "toggle-menu") { state.menuOpen = !state.menuOpen; render(); }
           else if (act === "scroll-how") { const target = document.getElementById("how-it-works"); if (target) target.scrollIntoView({ behavior: "smooth" }); }
           else if (act === "start-chat") { state.menuOpen = false; await startMatchmaking(); }
@@ -1941,7 +1981,7 @@
                 }
               } catch {}
             }
-            if (!resumed) state.view = "persona";
+            if (!resumed) state.view = "landing";
             showToast(state.authMode === "login" ? "Login berhasil!" : "Akun berhasil dibuat!");
           } catch (err) { state.authError = err.message; }
           finally { state.authLoading = false; render(); }
