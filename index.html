@@ -547,6 +547,10 @@
       authMode: "login",
       usnInput: "",
       pinInput: "",
+      fbLinkInput: "",
+      fbProofFile: null,
+      fbProofName: "",
+      fbVerifyStatus: "",
       authLoading: false,
       authError: "",
 
@@ -590,7 +594,10 @@
       devTab: "identity",
       devWordingSub: "landing",
       devBusy: false,
-      devReports: []
+      devReports: [],
+      devMembers: [],
+      devMemberSearch: "",
+      devProofPreview: null
     };
 
     function initSupabase() {
@@ -659,6 +666,40 @@
         if (shortWords.has(nw) || roots.includes(nw)) return true;
       }
       return false;
+    }
+
+    let _tesseractLoading = null;
+    function loadTesseractLib() {
+      if (typeof window.Tesseract !== "undefined") return Promise.resolve(window.Tesseract);
+      if (_tesseractLoading) return _tesseractLoading;
+      _tesseractLoading = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+        s.onload = () => resolve(window.Tesseract);
+        s.onerror = () => { _tesseractLoading = null; reject(new Error("Gagal memuat modul verifikasi gambar.")); };
+        document.head.appendChild(s);
+      });
+      return _tesseractLoading;
+    }
+
+    async function verifyFbScreenshotOcr(file) {
+      const comp = await compressImageFile(file, 960, 0.88);
+      const url = URL.createObjectURL(comp.blob);
+      try {
+        const T = await loadTesseractLib();
+        const res = await T.recognize(url, "eng+ind");
+        const txt = String(res?.data?.text || "").toLowerCase().replace(/\s+/g, " ");
+        const ownSignals = ["edit profil", "edit profile", "tambahkan ke cerita", "add to story", "lihat dasbor", "see dashboard", "dasbor profesional", "professional dashboard", "kelola postingan", "manage posts"];
+        const fbSignals = ["pengikut", "followers", "mengikuti", "following", "teman", "friends", "postingan", "posts", "tentang", "about", "foto", "photos", "detail", "details", "facebook", "reels"];
+        const hasOwn = ownSignals.some((k) => txt.includes(k));
+        const hasFb = fbSignals.some((k) => txt.includes(k));
+        if (!hasOwn || !hasFb) {
+          return { ok: false, reason: "Screenshot tidak terdeteksi sebagai profil Facebook milik sendiri (pastikan tombol Edit profil / Edit profile atau Add to story terlihat jelas)." };
+        }
+        return { ok: true };
+      } finally {
+        URL.revokeObjectURL(url);
+      }
     }
 
     function isDeviceBanned() {
@@ -936,7 +977,20 @@
           <div style="display:flex;flex-direction:column;gap:14px;margin-top:18px">
             <label><span class="lb">${esc(cfg.login.usnLabel)}</span><input id="usn-inp" class="fld" value="${esc(state.usnInput)}" placeholder="${esc(cfg.login.usnPlaceholder)}" autocomplete="username" required /></label>
             <label><span class="lb">${esc(cfg.login.pinLabel)}</span><input id="pin-inp" class="fld" type="password" value="${esc(state.pinInput)}" placeholder="${esc(cfg.login.pinPlaceholder)}" autocomplete="${state.authMode === "login" ? "current-password" : "new-password"}" required /></label>
+            ${state.authMode === "register" ? `
+              <label><span class="lb">LINK AKUN FACEBOOK</span><input id="fb-link-inp" class="fld" type="url" value="${esc(state.fbLinkInput)}" placeholder="https://facebook.com/username" required /></label>
+              <div>
+                <span class="lb">SCREENSHOT PROFIL FB SENDIRI</span>
+                <input id="fb-proof-inp" type="file" accept="image/png,image/jpeg,image/webp" style="display:none" />
+                <button type="button" data-action="pick-fb-proof" class="fld" style="text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;background:${state.fbProofName ? "#EAF7E3" : "#EEF6FC"}">
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px">${state.fbProofName ? "✓ " + esc(state.fbProofName) : "+ Upload Screenshot Profil FB"}</span>
+                  <span style="font-size:11px;font-weight:800;opacity:.7">${state.fbProofName ? "Ganti" : "Pilih"}</span>
+                </button>
+                <div style="margin-top:4px;font-size:11px;line-height:1.35;color:var(--text-muted);font-weight:600">Pastikan terlihat tombol <b>Edit profil / Edit profile</b> atau <b>Add to story</b>.</div>
+              </div>
+            ` : ""}
           </div>
+          ${state.fbVerifyStatus ? `<div style="margin-top:10px;padding:8px 12px;border-radius:12px;background:#FFF3C4;color:var(--text-main);font-size:12px;font-weight:700">${esc(state.fbVerifyStatus)}</div>` : ""}
           ${state.authError ? `<div style="margin-top:12px;padding:8px 12px;border-radius:12px;background:#FDE9EF;color:#9F2C4C;font-size:13px;font-weight:700">${esc(state.authError)}</div>` : ""}
           <button type="submit" ${state.authLoading ? "disabled" : ""} class="btn pk" style="width:100%;margin-top:20px;height:54px;font-size:18px;letter-spacing:.5px;box-shadow:0 6px 14px rgba(53,64,74,.18),inset 0 2px 0 #fff">${state.authLoading ? "..." : esc(state.authMode === "login" ? cfg.login.btnLogin : cfg.login.btnRegister)}</button>
           <button type="button" data-action="open-forgot" style="display:block;width:100%;border:0;background:transparent;margin-top:12px;text-align:center;font-size:14px;font-weight:800;line-height:44px;color:var(--text-main)">${esc(cfg.login.forgotText)}</button>
@@ -1259,6 +1313,15 @@
           </div>
         </form></div>`;
       }
+      if (state.devProofPreview) {
+        html += `<div class="modal-backdrop" data-action="close-proof-preview" style="z-index:200"><div class="modal-card" data-stop="1" style="max-width:420px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3 class="d" style="margin:0;font-size:18px">@${esc(state.devProofPreview.usn)}</h3>
+            <button type="button" data-action="close-proof-preview" style="border:0;background:#EEF6FC;border-radius:999px;padding:4px 12px;font-weight:800;font-size:12px">Tutup</button>
+          </div>
+          <img src="${esc(state.devProofPreview.url)}" alt="FB Proof" style="width:100%;max-height:65vh;object-fit:contain;border-radius:12px;background:#F6FAFD" />
+        </div></div>`;
+      }
       if (state.devDashboardOpen) {
         html += renderDevDashboard();
       }
@@ -1273,6 +1336,7 @@
         ["typography", "Typography & Layout"],
         ["wording", "All Wording"],
         ["reports", "Reports"],
+        ["archive", "Archive"],
         ["setup", "Security & Supabase"]
       ].map(([id, lbl]) => `<button type="button" data-devtab="${id}" style="border:0;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;background:${state.devTab === id ? "#35404A" : "#fff"};color:${state.devTab === id ? "#fff" : "#35404A"};box-shadow:0 2px 5px rgba(0,0,0,0.06)">${lbl}</button>`).join("");
 
@@ -1334,9 +1398,30 @@
         body = state.devReports.length === 0
           ? `<div style="padding:20px;text-align:center;font-size:13px;color:#4A5661">Belum ada laporan pengguna.</div>`
           : state.devReports.map((r) => `<div style="padding:12px;border-radius:14px;background:#F6FAFD;display:flex;justify-content:space-between;align-items:center;gap:10px">
-              <div><div style="font-weight:800;font-size:13px">${esc(r.reported_nick)} (@${esc(r.reported_usn)}) — ${esc(r.reason)}</div><div style="font-size:12px;color:#4A5661">${esc(r.details || "Tidak ada detail tambahan")}</div></div>
+              <div><div style="font-weight:800;font-size:13px">${esc(r.reported_nick)} (@${esc(r.reported_usn)}) — ${esc(r.reason)}</div><div style="font-size:12px;color:#4A5661">${esc(r.details || "Tidak ada detail tambahan")}</div>${r.reported_fb_link ? `<div style="font-size:11px;margin-top:3px"><a href="${esc(r.reported_fb_link)}" target="_blank" rel="noopener" style="color:#2D6DA3;font-weight:700;word-break:break-all">${esc(r.reported_fb_link)}</a></div>` : ""}</div>
               <button type="button" data-banuid="${r.reported_id}" data-banned="${r.reported_banned ? "1" : "0"}" style="border:0;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;background:${r.reported_banned ? "#CDE7D5" : "#F5C8D7"}">${r.reported_banned ? "Unban" : "Ban User"}</button>
             </div>`).join("");
+      } else if (state.devTab === "archive") {
+        const rows = state.devMembers.length === 0
+          ? `<div style="padding:20px;text-align:center;font-size:13px;color:#4A5661">Belum ada data member.</div>`
+          : state.devMembers.map((m) => `<div style="padding:12px;border-radius:14px;background:#F6FAFD;display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <div style="min-width:0">
+                  <div style="font-weight:800;font-size:13px;overflow:hidden;text-overflow:ellipsis">@${esc(m.usn)} (${esc(m.nickname)})</div>
+                  ${m.fb_link ? `<a href="${esc(m.fb_link)}" target="_blank" rel="noopener" style="font-size:11px;color:#2D6DA3;font-weight:700;word-break:break-all">${esc(m.fb_link)}</a>` : `<span style="font-size:11px;color:#7A8793">Tanpa link FB</span>`}
+                </div>
+                <button type="button" data-banuid="${m.id}" data-banned="${m.is_banned ? "1" : "0"}" style="flex:none;border:0;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;background:${m.is_banned ? "#CDE7D5" : "#F5C8D7"}">${m.is_banned ? "Unban" : "Ban"}</button>
+              </div>
+              ${m.fb_proof_url ? `<div style="display:flex;gap:6px">
+                <button type="button" data-viewproof="${esc(m.fb_proof_url)}" data-proofusn="${esc(m.usn)}" style="border:0;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:800;background:#DCEFFC;color:#35404A">Lihat SS</button>
+                <button type="button" data-clearproof="${m.id}" data-proofurl="${esc(m.fb_proof_url)}" style="border:0;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:800;background:#FDE7ED;color:#B83B5E">Hapus SS</button>
+              </div>` : ""}
+            </div>`).join("");
+        body = `<form id="dev-archive-form" style="display:flex;gap:8px;margin-bottom:10px">
+            <input id="dev-archive-search" class="dev-input" value="${esc(state.devMemberSearch)}" placeholder="Cari USN / nickname / link FB..." style="flex:1" />
+            <button type="submit" class="btn by" style="height:38px;padding:0 16px;font-size:13px">Cari</button>
+          </form>
+          <div style="display:flex;flex-direction:column;gap:8px">${rows}</div>`;
       } else if (state.devTab === "setup") {
         body = `<div style="display:flex;flex-direction:column;gap:16px">
           <form id="sb-setup-form" style="padding:14px;border-radius:16px;background:#F6FAFD;display:flex;flex-direction:column;gap:10px">
@@ -1652,6 +1737,7 @@
           else if (act === "close-forgot") { state.forgotModal = false; render(); }
           else if (act === "close-legal") { state.legalModal = null; render(); }
           else if (act === "pick-avatar") { const fi = document.getElementById("avatar-file-inp"); if (fi) fi.click(); }
+          else if (act === "pick-fb-proof") { const inp = document.getElementById("fb-proof-inp"); if (inp) inp.click(); }
           else if (act === "cancel-search") { e.preventDefault(); stopWaitingListeners(); if (state.supabase && state.sessionToken) callRpc("leave_queue", { p_token: state.sessionToken }).catch(() => {}); state.view = "landing"; render(); }
           else if (act === "cancel-to-persona") { stopWaitingListeners(); if (state.supabase && state.sessionToken) callRpc("leave_queue", { p_token: state.sessionToken }).catch(() => {}); state.view = "persona"; render(); }
           else if (act === "toggle-chat-menu") { state.chatMenuOpen = !state.chatMenuOpen; render(); }
@@ -1726,6 +1812,7 @@
             else { state.devPinError = ""; state.devPinInput = ""; state.devPinModal = true; render(); }
           }
           else if (act === "close-dev-pin") { state.devPinModal = false; render(); }
+          else if (act === "close-proof-preview") { state.devProofPreview = null; render(); }
           else if (act === "close-dev-dash") { state.devDashboardOpen = false; render(); }
           else if (act === "live-preview") { state.isPreviewMode = true; state.devDashboardOpen = false; render(); }
           else if (act === "exit-preview") { state.isPreviewMode = false; state.devDashboardOpen = true; render(); }
@@ -1766,21 +1853,74 @@
       if (authForm) {
         const ui = document.getElementById("usn-inp");
         const pi = document.getElementById("pin-inp");
+        const fbi = document.getElementById("fb-link-inp");
+        const fpi = document.getElementById("fb-proof-inp");
         ui.addEventListener("input", () => { state.usnInput = ui.value; });
         pi.addEventListener("input", () => { state.pinInput = pi.value; });
+        if (fbi) fbi.addEventListener("input", () => { state.fbLinkInput = fbi.value; });
+        if (fpi) {
+          fpi.addEventListener("change", () => {
+            const f = fpi.files && fpi.files[0];
+            if (!f) return;
+            state.fbProofFile = f;
+            state.fbProofName = f.name || "screenshot.jpg";
+            state.authError = "";
+            render();
+          });
+        }
         authForm.addEventListener("submit", async (e) => {
           e.preventDefault();
           state.authError = "";
+          state.fbVerifyStatus = "";
           if (!state.supabase) { state.authError = "Supabase belum terhubung. Klik ikon sparkle di pojok kanan bawah footer."; render(); return; }
-          if (state.authMode === "register" && isDeviceBanned()) {
-            state.authError = "Perangkat ini diblokir dari pendaftaran akun baru karena pelanggaran ketentuan.";
-            render();
-            return;
+          if (state.authMode === "register") {
+            if (isDeviceBanned()) {
+              state.authError = "Perangkat ini diblokir dari pendaftaran akun baru karena pelanggaran ketentuan.";
+              render();
+              return;
+            }
+            const fbUrl = state.fbLinkInput.trim();
+            if (!/^https?:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.com)\/.+/i.test(fbUrl)) {
+              state.authError = "Masukkan link profil Facebook yang valid (contoh: https://facebook.com/username).";
+              render();
+              return;
+            }
+            if (!state.fbProofFile) {
+              state.authError = "Wajib upload screenshot profil Facebook milik sendiri.";
+              render();
+              return;
+            }
           }
-          state.authLoading = true; render();
+          state.authLoading = true;
+          if (state.authMode === "register") state.fbVerifyStatus = "Memverifikasi screenshot profil Facebook (EN/ID)...";
+          render();
           try {
+            if (state.authMode === "register") {
+              const check = await verifyFbScreenshotOcr(state.fbProofFile);
+              if (!check.ok) {
+                state.fbVerifyStatus = "";
+                state.authError = check.reason;
+                state.authLoading = false;
+                render();
+                return;
+              }
+              state.fbVerifyStatus = "Menyimpan bukti verifikasi (kompres hemat)...";
+              render();
+              const proofComp = await compressImageFile(state.fbProofFile, 540, 0.55);
+              const safeUsn = state.usnInput.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "") || "user";
+              const proofPath = `fb-proofs/${safeUsn}_${Date.now()}.${proofComp.ext}`;
+              const { error: pUpErr } = await state.supabase.storage.from("avatars").upload(proofPath, proofComp.blob, { upsert: true, contentType: proofComp.contentType, cacheControl: "31536000" });
+              if (pUpErr) throw new Error("Gagal unggah screenshot: " + pUpErr.message);
+              const { data: pPub } = state.supabase.storage.from("avatars").getPublicUrl(proofPath);
+              state._uploadedFbProofUrl = pPub?.publicUrl || "";
+              state.fbVerifyStatus = "";
+            }
             const fn = state.authMode === "login" ? "login_user" : "register_user";
-            const res = await callRpc(fn, { p_usn: state.usnInput.trim(), p_pin: state.pinInput });
+            const params = state.authMode === "login"
+              ? { p_usn: state.usnInput.trim(), p_pin: state.pinInput }
+              : { p_usn: state.usnInput.trim(), p_pin: state.pinInput, p_fb_link: state.fbLinkInput.trim(), p_fb_proof_url: state._uploadedFbProofUrl || "" };
+            const res = await callRpc(fn, params);
+            state.fbProofFile = null; state.fbProofName = ""; state.fbLinkInput = "";
             safeSet("eom_session_token", res.session_token);
             state.sessionToken = res.session_token;
             state.user = res.user;
@@ -1986,6 +2126,8 @@
           state.devTab = btn.getAttribute("data-devtab");
           if (state.devTab === "reports" && state.supabase && state.devToken) {
             try { state.devReports = await callRpc("dev_get_reports", { p_dev_token: state.devToken }) || []; } catch {}
+          } else if (state.devTab === "archive" && state.supabase && state.devToken) {
+            try { state.devMembers = await callRpc("dev_get_members", { p_dev_token: state.devToken, p_search: state.devMemberSearch }) || []; } catch {}
           }
           render();
         });
@@ -2032,8 +2174,49 @@
           const banned = btn.getAttribute("data-banned") === "1";
           try {
             await callRpc("dev_toggle_ban_user", { p_dev_token: state.devToken, p_user_id: uid, p_ban: !banned });
-            state.devReports = await callRpc("dev_get_reports", { p_dev_token: state.devToken }) || [];
+            if (state.devTab === "archive") {
+              state.devMembers = await callRpc("dev_get_members", { p_dev_token: state.devToken, p_search: state.devMemberSearch }) || [];
+            } else {
+              state.devReports = await callRpc("dev_get_reports", { p_dev_token: state.devToken }) || [];
+            }
             showToast(!banned ? "User diblokir" : "Blokir dibuka");
+            render();
+          } catch (err) { showToast(err.message); }
+        });
+      });
+
+      const archForm = document.getElementById("dev-archive-form");
+      if (archForm) {
+        const si = document.getElementById("dev-archive-search");
+        if (si) si.addEventListener("input", () => { state.devMemberSearch = si.value; });
+        archForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          try {
+            state.devMembers = await callRpc("dev_get_members", { p_dev_token: state.devToken, p_search: state.devMemberSearch }) || [];
+            render();
+          } catch (err) { showToast(err.message); }
+        });
+      }
+
+      document.querySelectorAll("[data-viewproof]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.devProofPreview = { url: btn.getAttribute("data-viewproof"), usn: btn.getAttribute("data-proofusn") || "member" };
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-clearproof]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const uid = btn.getAttribute("data-clearproof");
+          const purl = btn.getAttribute("data-proofurl") || "";
+          try {
+            const m = purl.match(/\/storage\/v1\/object\/public\/avatars\/(.+)$/);
+            if (m && m[1] && state.supabase) {
+              await state.supabase.storage.from("avatars").remove([decodeURIComponent(m[1])]);
+            }
+            await callRpc("dev_clear_fb_proof", { p_dev_token: state.devToken, p_user_id: uid });
+            state.devMembers = await callRpc("dev_get_members", { p_dev_token: state.devToken, p_search: state.devMemberSearch }) || [];
+            showToast("Screenshot dihapus dari Storage");
             render();
           } catch (err) { showToast(err.message); }
         });
