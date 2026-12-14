@@ -671,16 +671,32 @@
     }
 
     let _tesseractLoading = null;
+    function loadScriptSrc(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = () => resolve(window.Tesseract);
+        s.onerror = () => reject(new Error("Gagal memuat script: " + src));
+        document.head.appendChild(s);
+      });
+    }
     function loadTesseractLib() {
       if (typeof window.Tesseract !== "undefined") return Promise.resolve(window.Tesseract);
       if (_tesseractLoading) return _tesseractLoading;
-      _tesseractLoading = new Promise((resolve, reject) => {
-        const s = document.createElement("script");
-        s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-        s.onload = () => resolve(window.Tesseract);
-        s.onerror = () => { _tesseractLoading = null; reject(new Error("Gagal memuat modul verifikasi gambar.")); };
-        document.head.appendChild(s);
-      });
+      _tesseractLoading = (async () => {
+        const urls = [
+          "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
+          "https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"
+        ];
+        for (const u of urls) {
+          try {
+            const lib = await loadScriptSrc(u);
+            if (lib) return lib;
+          } catch {}
+        }
+        _tesseractLoading = null;
+        throw new Error("Koneksi atau browser kamu gagal memuat modul verifikasi gambar. Buka langsung lewat Chrome/Safari (jangan browser dalam aplikasi), atau matikan AdBlock/VPN.");
+      })();
       return _tesseractLoading;
     }
 
@@ -688,7 +704,32 @@
       const url = URL.createObjectURL(file);
       try {
         const T = await loadTesseractLib();
-        const res = await T.recognize(url, "eng");
+        let res = null;
+        const attempts = [
+          {},
+          { langPath: "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int" },
+          {
+            workerPath: "https://unpkg.com/tesseract.js@5/dist/worker.min.js",
+            corePath: "https://unpkg.com/tesseract.js-core@5/tesseract-core.wasm.js",
+            langPath: "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int"
+          }
+        ];
+        let lastErr = null;
+        for (const opts of attempts) {
+          try {
+            res = await T.recognize(url, "eng", opts);
+            if (res) break;
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+        if (!res) {
+          const em = String(lastErr?.message || lastErr || "");
+          if (/fetch|network|load|worker|wasm/i.test(em)) {
+            return { ok: false, reason: "Koneksi atau browser kamu memblokir unduhan verifikasi gambar. Coba buka langsung di Chrome/Safari (bukan browser dalam aplikasi FB/IG), matikan VPN/AdBlock, atau ganti jaringan lalu coba lagi." };
+          }
+          throw lastErr || new Error("Gagal membaca screenshot.");
+        }
         const txt = String(res?.data?.text || "").toLowerCase().replace(/\s+/g, " ");
         const ownSignals = ["edit profil", "edit profile", "tambah ke cerita", "tambahkan ke cerita", "add to story", "lihat dasbor", "see dashboard", "dasbor profesional", "professional dashboard", "kelola postingan", "manage posts", "promote", "promosikan"];
         const fbSignals = ["pengikut", "followers", "mengikuti", "following", "teman", "friends", "postingan", "posts", "tentang", "about", "foto", "photos", "detail", "details", "facebook", "reels", "profil", "profile", "cerita", "story", "suka", "likes"];
@@ -995,11 +1036,13 @@
               <label><span class="lb">LINK AKUN FACEBOOK</span><input id="fb-link-inp" class="fld" type="url" value="${esc(state.fbLinkInput)}" placeholder="https://facebook.com/username" required /></label>
               <div>
                 <span class="lb">SCREENSHOT PROFIL FB SENDIRI</span>
-                <input id="fb-proof-inp" type="file" accept="image/png,image/jpeg,image/webp" style="display:none" />
-                <button type="button" data-action="pick-fb-proof" class="fld" style="text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;background:${state.fbProofName ? "#EAF7E3" : "#EEF6FC"}">
-                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px">${state.fbProofName ? "✓ " + esc(state.fbProofName) : "+ Upload Screenshot Profil FB"}</span>
-                  <span style="font-size:11px;font-weight:800;opacity:.7">${state.fbProofName ? "Ganti" : "Pilih"}</span>
-                </button>
+                <div style="position:relative">
+                  <input id="fb-proof-inp" type="file" accept="image/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2" />
+                  <div class="fld" style="text-align:left;display:flex;align-items:center;justify-content:space-between;background:${state.fbProofName ? "#EAF7E3" : "#EEF6FC"}">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px">${state.fbProofName ? "✓ " + esc(state.fbProofName) : "+ Upload Screenshot Profil FB"}</span>
+                    <span style="font-size:11px;font-weight:800;opacity:.65;flex:none;margin-left:8px">${state.fbProofName ? "Ganti" : "Pilih"}</span>
+                  </div>
+                </div>
                 <div style="margin-top:4px;font-size:11px;line-height:1.35;color:var(--text-muted);font-weight:600">Pastikan terlihat tombol <b>Edit profil / Edit profile</b> atau <b>Add to story</b>.</div>
               </div>
             ` : ""}
@@ -2169,7 +2212,15 @@
           if (state.devTab === "reports" && state.supabase && state.devToken) {
             try { state.devReports = await callRpc("dev_get_reports", { p_dev_token: state.devToken }) || []; } catch {}
           } else if (state.devTab === "archive" && state.supabase && state.devToken) {
-            try { state.devMembers = await callRpc("dev_get_members", { p_dev_token: state.devToken, p_search: state.devMemberSearch }) || []; } catch (err) { showToast("Archive error: " + (err.message || err)); }
+            try { state.devMembers = await callRpc("dev_get_members", { p_dev_token: state.devToken, p_search: state.devMemberSearch }) || []; }
+            catch (err) {
+              const msg = String(err.message || err || "");
+              if (/unauthorized|expired|token/i.test(msg)) {
+                safeSet("eom_dev_token", ""); state.devToken = ""; state.devDashboardOpen = false; state.devPinError = "Sesi Developer habis, masukkan PIN lagi."; state.devPinInput = ""; state.devPinModal = true;
+              } else {
+                showToast("Archive error: " + msg);
+              }
+            }
           }
           render();
         });
