@@ -686,7 +686,7 @@
       const url = URL.createObjectURL(file);
       try {
         const T = await loadTesseractLib();
-        const res = await T.recognize(url, "eng+ind");
+        const res = await T.recognize(url, "eng");
         const txt = String(res?.data?.text || "").toLowerCase().replace(/\s+/g, " ");
         const ownSignals = ["edit profil", "edit profile", "tambah ke cerita", "tambahkan ke cerita", "add to story", "lihat dasbor", "see dashboard", "dasbor profesional", "professional dashboard", "kelola postingan", "manage posts", "promote", "promosikan"];
         const fbSignals = ["pengikut", "followers", "mengikuti", "following", "teman", "friends", "postingan", "posts", "tentang", "about", "foto", "photos", "detail", "details", "facebook", "reels", "profil", "profile", "cerita", "story", "suka", "likes"];
