@@ -683,17 +683,16 @@
     }
 
     async function verifyFbScreenshotOcr(file) {
-      const comp = await compressImageFile(file, 960, 0.88);
-      const url = URL.createObjectURL(comp.blob);
+      const url = URL.createObjectURL(file);
       try {
         const T = await loadTesseractLib();
         const res = await T.recognize(url, "eng+ind");
         const txt = String(res?.data?.text || "").toLowerCase().replace(/\s+/g, " ");
-        const ownSignals = ["edit profil", "edit profile", "tambahkan ke cerita", "add to story", "lihat dasbor", "see dashboard", "dasbor profesional", "professional dashboard", "kelola postingan", "manage posts"];
-        const fbSignals = ["pengikut", "followers", "mengikuti", "following", "teman", "friends", "postingan", "posts", "tentang", "about", "foto", "photos", "detail", "details", "facebook", "reels"];
+        const ownSignals = ["edit profil", "edit profile", "tambah ke cerita", "tambahkan ke cerita", "add to story", "lihat dasbor", "see dashboard", "dasbor profesional", "professional dashboard", "kelola postingan", "manage posts", "promote", "promosikan"];
+        const fbSignals = ["pengikut", "followers", "mengikuti", "following", "teman", "friends", "postingan", "posts", "tentang", "about", "foto", "photos", "detail", "details", "facebook", "reels", "profil", "profile", "cerita", "story", "suka", "likes"];
         const hasOwn = ownSignals.some((k) => txt.includes(k));
-        const hasFb = fbSignals.some((k) => txt.includes(k));
-        if (!hasOwn || !hasFb) {
+        const fbHits = fbSignals.filter((k) => txt.includes(k)).length;
+        if (!((hasOwn && fbHits >= 1) || fbHits >= 3)) {
           return { ok: false, reason: "Screenshot tidak terdeteksi sebagai profil Facebook milik sendiri (pastikan tombol Edit profil / Edit profile atau Add to story terlihat jelas)." };
         }
         return { ok: true };
