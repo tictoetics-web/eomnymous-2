@@ -917,7 +917,7 @@
           <div style="display:flex;align-items:center;gap:8px">
             ${!state.user
               ? `<button data-action="go-login" class="btn" style="height:44px;padding:0 18px;background:#fff;font-size:15px;box-shadow:0 3px 8px rgba(53,64,74,.14)">${esc(cfg.landing.loginBtn)}</button>`
-              : `<button data-action="randomize-anon" title="Acak Nickname" class="btn" style="height:40px;padding:0 14px;background:#fff;font-size:13px;gap:6px;box-shadow:0 3px 8px rgba(53,64,74,.14)"><span style="width:8px;height:8px;border-radius:50%;background:var(--online-dot)"></span>${esc(state.user.nickname)} <span style="opacity:.6;font-size:11px">↻</span></button>`
+              : `<button data-action="go-persona" title="Edit Persona" class="btn" style="height:40px;padding:0 14px;background:#fff;font-size:13px;gap:6px;box-shadow:0 3px 8px rgba(53,64,74,.14)"><span style="width:8px;height:8px;border-radius:50%;background:var(--online-dot)"></span>${esc(state.user.nickname)} <span style="opacity:.6;font-size:11px">↻</span></button>`
             }
             <button class="ic" data-action="toggle-menu" aria-label="menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
           </div>
@@ -925,7 +925,7 @@
 
         ${state.menuOpen ? `
           <div class="sh" style="position:absolute;top:72px;right:12px;width:210px;background:#fff;border-radius:20px;padding:10px;z-index:50;display:flex;flex-direction:column;gap:6px">
-            ${state.user ? `<button class="btn by" data-action="randomize-anon" style="height:40px;font-size:14px">Acak Nickname</button>` : ""}
+            ${state.user ? `<button class="btn by" data-action="go-persona" style="height:40px;font-size:14px">Edit Persona</button>` : ""}
             <button class="btn pk" data-action="start-chat" style="height:40px;font-size:14px">${esc(cfg.landing.ctaPrimary)}</button>
             ${state.user ? `<button class="btn" data-action="logout" style="height:38px;font-size:13px;background:#EEF6FC">Logout</button>` : ""}
           </div>
@@ -945,7 +945,7 @@
                   <div class="d" style="font-size:17px;font-weight:800">${esc(state.user.nickname)}</div>
                 </div>
               </div>
-              <button type="button" data-action="randomize-anon" class="btn by" style="height:34px;padding:0 12px;font-size:12px;flex:none">Acak Nickname</button>
+              <button type="button" data-action="go-persona" class="btn by" style="height:34px;padding:0 12px;font-size:12px;flex:none">Edit Persona</button>
             </div>
           ` : ""}
           <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
@@ -1130,7 +1130,7 @@
             <div style="flex:none;width:42px;height:42px;border-radius:50%;background:${esc(state.user?.avatar_bg || "#F5C8D7")};display:flex;align-items:center;justify-content:center;overflow:hidden">${renderAvatar(state.user?.avatar_type, state.user?.avatar_value, cfg, 34)}</div>
             <div style="line-height:1.15"><div style="font-size:12px;font-weight:800;letter-spacing:.5px">${esc(cfg.waiting.chattingAsLabel)}</div><div class="d" style="font-size:18px;font-weight:800">${esc(state.user?.nickname || "anon001")}</div></div>
           </div>
-          <button type="button" data-action="randomize-anon" class="btn by" style="height:32px;padding:0 11px;font-size:12px;flex:none">Acak</button>
+          <button type="button" data-action="go-persona" class="btn by" style="height:32px;padding:0 11px;font-size:12px;flex:none">Persona</button>
         </div>
         <button data-action="cancel-search" class="btn" style="margin:18px 22px 20px;height:54px;background:#fff;font-size:17px;letter-spacing:.5px;box-shadow:0 5px 12px rgba(53,64,74,.16)">${esc(cfg.waiting.cancelBtn)}</button>
         <div class="ft" aria-hidden="true">${stars}</div>
@@ -1534,7 +1534,7 @@
       if (state.sitePaused && !state.isPreviewMode && !state.devDashboardOpen) screenHtml = renderPaused(cfg);
       else if (state.view === "landing") screenHtml = renderLanding(cfg);
       else if (state.view === "login") screenHtml = renderLogin(cfg);
-      else if (state.view === "persona") { state.view = "landing"; screenHtml = renderLanding(cfg); }
+      else if (state.view === "persona") screenHtml = renderPersona(cfg);
       else if (state.view === "waiting") screenHtml = renderWaiting(cfg);
       else if (state.view === "chat") screenHtml = renderChat(cfg);
 
@@ -1812,7 +1812,18 @@
           const act = el.getAttribute("data-action");
           if (act === "go-landing") { e.preventDefault(); state.menuOpen = false; stopWaitingListeners(); state.view = "landing"; render(); }
           else if (act === "go-login") { state.view = "login"; state.authError = ""; render(); }
-          else if (act === "go-persona" || act === "randomize-anon") { state.menuOpen = false; await randomizeAnonIdentity(); }
+          else if (act === "go-persona") {
+            state.menuOpen = false;
+            if (!state.user) { state.authMode = "login"; state.view = "login"; render(); return; }
+            state.pNickname = state.user.nickname || state.user.usn;
+            state.pStatus = state.user.status_message || "";
+            state.pAvatarType = state.user.avatar_type || "preset";
+            state.pAvatarValue = state.user.avatar_value || "preset-1";
+            state.pAvatarBg = state.user.avatar_bg || "#F5C8D7";
+            state.view = "persona";
+            render();
+          }
+          else if (act === "randomize-anon") { state.menuOpen = false; await randomizeAnonIdentity(); }
           else if (act === "toggle-menu") { state.menuOpen = !state.menuOpen; render(); }
           else if (act === "scroll-how") { const target = document.getElementById("how-it-works"); if (target) target.scrollIntoView({ behavior: "smooth" }); }
           else if (act === "start-chat") { state.menuOpen = false; await startMatchmaking(); }
@@ -2079,6 +2090,12 @@
         personaForm.addEventListener("submit", async (e) => {
           e.preventDefault();
           if (!state.supabase || !state.sessionToken) return;
+          const pNickClean = state.pNickname.trim() || state.user.usn;
+          const pStatClean = state.pStatus.trim();
+          if (hasBlockedWords(pNickClean) || hasBlockedWords(pStatClean)) {
+            showToast("Nickname atau status mengandung kata yang dilarang!");
+            return;
+          }
           state.personaSaving = true; render();
           try {
             const updated = await callRpc("update_persona", {
